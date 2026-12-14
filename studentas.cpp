@@ -3,6 +3,21 @@
 
 using namespace std;
 
+// Numatytasis konstruktorius
+Studentas::Studentas() = default;
+
+// Parametrizuotas konstruktorius
+Studentas::Studentas(const std::string& vardas,
+                     const std::string& pavarde,
+                     const std::vector<int>& namuDarbai,
+                     int egzaminas)
+    : vardas_(vardas),
+      pavarde_(pavarde),
+      namuDarbai_(namuDarbai),
+      egzaminas_(egzaminas),
+      galutinisVid_(0.0),
+      galutinisMed_(0.0) {}
+
 double skaiciuotiVidurki(const Studentas& studentas) {
     if (studentas.namuDarbai().empty()) {
         return 0;

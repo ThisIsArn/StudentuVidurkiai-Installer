@@ -14,6 +14,14 @@ private:
     double galutinisMed_ = 0.0;
 
 public:
+    // Konstruktoriai
+    Studentas();
+
+    Studentas(const std::string& vardas,
+              const std::string& pavarde,
+              const std::vector<int>& namuDarbai,
+              int egzaminas);
+
     // Get'eriai
     const std::string& vardas() const {
         return vardas_;
