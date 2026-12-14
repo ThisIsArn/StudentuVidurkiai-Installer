@@ -36,10 +36,10 @@ void skirstyti1(const Konteineris& studentai,
         double galutinis;
 
         if (vertinimoBudas == 1) {
-            galutinis = studentas.galutinisVid;
+            galutinis = studentas.galutinisVid();
         }
         else {
-            galutinis = studentas.galutinisMed;
+            galutinis = studentas.galutinisMed();
         }
 
         if (galutinis < 5.0) {
@@ -61,10 +61,10 @@ void skirstyti2(vector<Studentas>& studentai,
         double galutinis;
 
         if (vertinimoBudas == 1) {
-            galutinis = it->galutinisVid;
+            galutinis = it->galutinisVid();
         }
         else {
-            galutinis = it->galutinisMed;
+            galutinis = it->galutinisMed();
         }
 
         if (galutinis < 5.0) {
@@ -87,10 +87,10 @@ void skirstyti2(list<Studentas>& studentai,
         double galutinis;
 
         if (vertinimoBudas == 1) {
-            galutinis = it->galutinisVid;
+            galutinis = it->galutinisVid();
         }
         else {
-            galutinis = it->galutinisMed;
+            galutinis = it->galutinisMed();
         }
 
         if (galutinis < 5.0) {
@@ -111,8 +111,8 @@ void skirstyti3(const vector<Studentas>& studentai,
 
     auto silpnas = [vertinimoBudas](const Studentas& studentas) {
         double galutinis = (vertinimoBudas == 1)
-            ? studentas.galutinisVid
-            : studentas.galutinisMed;
+            ? studentas.galutinisVid()
+            : studentas.galutinisMed();
 
         return galutinis < 5.0;
     };
@@ -139,7 +139,7 @@ void skirstyti3(list<Studentas>& studentai,
 
     while (it != studentai.end()) {
         double galutinis = (vertinimoBudas == 1)
-            ? it->galutinisVid : it->galutinisMed;
+            ? it->galutinisVid() : it->galutinisMed();
 
         if (galutinis < 5.0) {
             auto silpnas = it++;
@@ -157,7 +157,7 @@ size_t atmintiesDydis(const vector<Studentas>& studentai) {
     dydis += studentai.capacity() * sizeof(Studentas);
 
     for (const Studentas& studentas : studentai) {
-        dydis += studentas.namuDarbai.capacity() * sizeof(int);
+        dydis += studentas.namuDarbai().capacity() * sizeof(int);
     }
 
     return dydis;
@@ -169,7 +169,7 @@ size_t atmintiesDydis(const list<Studentas>& studentai) {
     dydis += studentai.size() * (sizeof(Studentas) + 2 * sizeof(void*));
 
     for (const Studentas& studentas : studentai) {
-        dydis += studentas.namuDarbai.capacity() * sizeof(int);
+        dydis += studentas.namuDarbai().capacity() * sizeof(int);
     }
 
     return dydis;
@@ -197,10 +197,14 @@ int vykdytiPrograma() {
             Studentas studentas;
     
             cout << "Iveskite studento varda: ";
-            cin >> studentas.vardas;
+            string vardas;
+            cin >> vardas;
+            studentas.setVardas(vardas);
 
             cout << "Iveskite studento pavarde: ";
-            cin >> studentas.pavarde;
+            string pavarde;
+            cin >> pavarde;
+            studentas.setPavarde(pavarde);
 
             int ivedimoBudas;
 
@@ -218,7 +222,7 @@ int vykdytiPrograma() {
                     cout << "Iveskite namu darbu pazymi: ";
                     cin >> pazymys;
 
-                    studentas.namuDarbai.push_back(pazymys);
+                    studentas.pridetiPazymi(pazymys);
 
                     cout << "Ar norite ivesti dar viena pazymi? (t/n): ";
                     cin >> pasirinkimas;
@@ -226,7 +230,9 @@ int vykdytiPrograma() {
                 } while (pasirinkimas == 't' || pasirinkimas == 'T');
     
                 cout << "Iveskite egzamino pazymi: ";
-                cin >> studentas.egzaminas;
+                int egzaminas;
+                cin >> egzaminas;
+                studentas.setEgzaminas(egzaminas);
             }
             else if (ivedimoBudas == 2) {
                 int kiekis;
@@ -235,19 +241,19 @@ int vykdytiPrograma() {
                 cin >> kiekis;
 
                 for (int i = 0; i < kiekis; i++) {
-                    studentas.namuDarbai.push_back(rand() % 10 + 1);
+                    studentas.pridetiPazymi(rand() % 10 + 1);
                 }
 
-                studentas.egzaminas = rand() % 10 + 1;
+                studentas.setEgzaminas(rand() % 10 + 1);
 
                 cout << "Sugeneruoti namu darbu pazymiai: ";
 
-                for (int pazymys : studentas.namuDarbai) {
+                for (int pazymys : studentas.namuDarbai()) {
                     cout << pazymys << " ";
                 }
 
                 cout << "\nSugeneruotas egzamino pazymys: "
-                     << studentas.egzaminas << endl;
+                     << studentas.egzaminas() << endl;
             }
             studentai.push_back(studentas);
 
@@ -313,8 +319,8 @@ int vykdytiPrograma() {
         double vidurkis = skaiciuotiVidurki(studentas);
         double mediana = skaiciuotiMediana(studentas);
 
-        studentas.galutinisVid = skaiciuotiGalutini(vidurkis, studentas.egzaminas);
-        studentas.galutinisMed = skaiciuotiGalutini(mediana, studentas.egzaminas);
+        studentas.setGalutinisVid(skaiciuotiGalutini(vidurkis, studentas.egzaminas()));
+        studentas.setGalutinisMed(skaiciuotiGalutini(mediana, studentas.egzaminas()));
     }
 
     auto skaiciavimoPabaiga = chrono::steady_clock::now();
@@ -344,15 +350,15 @@ int vykdytiPrograma() {
     rusiuotiStudentus(studentai,
         [rusiavimoBudas](const Studentas& a, const Studentas& b) {
             if (rusiavimoBudas == 1)
-                return a.vardas < b.vardas;
+                return a.vardas() < b.vardas();
 
             if (rusiavimoBudas == 3)
-                return a.galutinisVid < b.galutinisVid;
+                return a.galutinisVid() < b.galutinisVid();
 
             if (rusiavimoBudas == 4)
-                return a.galutinisMed < b.galutinisMed;
+                return a.galutinisMed() < b.galutinisMed();
 
-            return a.pavarde < b.pavarde;
+            return a.pavarde() < b.pavarde();
         });
 
     auto rusiavimoPabaiga = chrono::steady_clock::now();
@@ -449,10 +455,10 @@ int vykdytiPrograma() {
         auto spausdinti = [&](const Konteineris& grupe) {
             for (const Studentas& studentas : grupe) {
                 cout << left
-                     << setw(16) << studentas.vardas
-                     << setw(16) << studentas.pavarde
-                     << setw(20) << fixed << setprecision(2) << studentas.galutinisVid
-                     << setw(21) << studentas.galutinisMed;
+                     << setw(16) << studentas.vardas()
+                     << setw(16) << studentas.pavarde()
+                     << setw(20) << fixed << setprecision(2) << studentas.galutinisVid()
+                     << setw(21) << studentas.galutinisMed();
 
                 if (duomenuBudas == 1) {
                     cout << &studentas;

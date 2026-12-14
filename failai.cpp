@@ -36,16 +36,22 @@ void nuskaitytiFailaImpl(Konteineris& studentai,
     }
 
     Studentas studentas;
+    string vardas, pavarde;
 
-    while (failas >> studentas.vardas >> studentas.pavarde) {
+    while (failas >> vardas >> pavarde) {
+        studentas.setVardas(vardas);
+        studentas.setPavarde(pavarde);
+
         int pazymys;
 
         for (int i = 0; i < ndKiekis; i++) {
             failas >> pazymys;
-            studentas.namuDarbai.push_back(pazymys);
+            studentas.pridetiPazymi(pazymys);
         }
-        
-        failas >> studentas.egzaminas;
+
+        int egzaminas;
+        failas >> egzaminas;
+        studentas.setEgzaminas(egzaminas);
 
         studentai.push_back(studentas);
 
@@ -117,11 +123,11 @@ void isvestiFailaImpl(const Konteineris& studentai,
 
     for (const Studentas& studentas : studentai) {
         failas << left
-               << setw(20) << studentas.vardas
-               << setw(20) << studentas.pavarde
+               << setw(20) << studentas.vardas()
+               << setw(20) << studentas.pavarde()
                << setw(20) << fixed << setprecision(2)
-               << studentas.galutinisVid
-               << studentas.galutinisMed << "\n";
+               << studentas.galutinisVid()
+               << studentas.galutinisMed() << "\n";
     }
     
     failas.close();
