@@ -108,38 +108,42 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
 // Destruktorius
 Studentas::~Studentas() = default;
 
-double skaiciuotiVidurki(const Studentas& studentas) {
-    if (studentas.namuDarbai().empty()) {
-        return 0;
+double Studentas::skaiciuotiVidurki() const {
+    if (namuDarbai_.empty()) {
+        return 0.0;
     }
 
-    double suma = 0;
+    double suma = 0.0;
 
-    for (int pazymys : studentas.namuDarbai()) {
+    for (int pazymys : namuDarbai_) {
         suma += pazymys;
     }
 
-    return suma / studentas.namuDarbai().size();
+    return suma / namuDarbai_.size();
 }
 
-double skaiciuotiMediana(const Studentas& studentas) {
-    vector<int> pazymiai = studentas.namuDarbai();
-
-    if (pazymiai.empty()) {
-        return 0;
+double Studentas::skaiciuotiMediana() const {
+    if (namuDarbai_.empty()) {
+        return 0.0;
     }
 
-    sort(pazymiai.begin(), pazymiai.end());
+    std::vector<int> pazymiai = namuDarbai_;
+    std::sort(pazymiai.begin(), pazymiai.end());
 
-    int dydis = pazymiai.size();
+    size_t n = pazymiai.size();
 
-    if (dydis % 2 == 0) {
-        return (pazymiai[dydis / 2 - 1] + pazymiai[dydis / 2]) / 2.0;
+    if (n % 2 == 0) {
+        return (pazymiai[n / 2 - 1] + pazymiai[n / 2]) / 2.0;
     }
 
-    return pazymiai[dydis / 2];
+    return pazymiai[n / 2];
 }
 
-double skaiciuotiGalutini(double rezultatas, int egzaminas) {
-    return 0.5 * rezultatas + 0.5 * egzaminas;
+double Studentas::skaiciuotiGalutini(double rezultatas) const {
+    return 0.5 * rezultatas + 0.5 * egzaminas_;
+}
+
+void Studentas::skaiciuotiGalutinius() {
+    galutinisVid_ = skaiciuotiGalutini(skaiciuotiVidurki());
+    galutinisMed_ = skaiciuotiGalutini(skaiciuotiMediana());
 }

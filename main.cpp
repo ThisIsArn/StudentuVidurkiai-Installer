@@ -316,11 +316,7 @@ int vykdytiPrograma() {
     auto skaiciavimoPradzia = chrono::steady_clock::now();
 
     for (Studentas& studentas : studentai) {
-        double vidurkis = skaiciuotiVidurki(studentas);
-        double mediana = skaiciuotiMediana(studentas);
-
-        studentas.setGalutinisVid(skaiciuotiGalutini(vidurkis, studentas.egzaminas()));
-        studentas.setGalutinisMed(skaiciuotiGalutini(mediana, studentas.egzaminas()));
+        studentas.skaiciuotiGalutinius();
     }
 
     auto skaiciavimoPabaiga = chrono::steady_clock::now();

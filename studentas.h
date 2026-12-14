@@ -13,6 +13,9 @@ private:
     int egzaminas_ = 0;
     double galutinisVid_ = 0.0;
     double galutinisMed_ = 0.0;
+    double skaiciuotiVidurki() const;
+    double skaiciuotiMediana() const;
+    double skaiciuotiGalutini(double rezultatas) const;
 
 public:
     // Konstruktoriai
@@ -43,6 +46,9 @@ public:
 
     // Destruktorius
     ~Studentas();
+
+    // Galutiniu pazymiu skaiciavimas
+    void skaiciuotiGalutinius();
 
     // Get'eriai
     const std::string& vardas() const {
@@ -77,16 +83,6 @@ public:
     void setEgzaminas(int egzaminas) {
         egzaminas_ = egzaminas;
     }
-    void setGalutinisVid(double galutinis) {
-        galutinisVid_ = galutinis;
-    }
-    void setGalutinisMed(double galutinis) {
-        galutinisMed_ = galutinis;
-    }
 };
-
-double skaiciuotiVidurki(const Studentas& studentas);
-double skaiciuotiMediana(const Studentas& studentas);
-double skaiciuotiGalutini(double rezultatas, int egzaminas);
 
 #endif
