@@ -18,6 +18,46 @@ Studentas::Studentas(const std::string& vardas,
       galutinisVid_(0.0),
       galutinisMed_(0.0) {}
 
+// Konstruktorius duomenu nuskaitymui
+Studentas::Studentas(std::istream& in, int ndKiekis)
+    : Studentas() {
+    readStudent(in, ndKiekis);
+}
+
+// Studento duomenu nuskaitymas
+std::istream& Studentas::readStudent(std::istream& in, int ndKiekis) {
+    std::string vardas, pavarde;
+    std::vector<int> namuDarbai;
+    int egzaminas;
+
+    if (!(in >> vardas >> pavarde)) {
+        return in;
+    }
+
+    for (int i = 0; i < ndKiekis; i++) {
+        int pazymys;
+
+        if (!(in >> pazymys)) {
+            return in;
+        }
+
+        namuDarbai.push_back(pazymys);
+    }
+
+    if (!(in >> egzaminas)) {
+        return in;
+    }
+
+    vardas_ = vardas;
+    pavarde_ = pavarde;
+    namuDarbai_ = namuDarbai;
+    egzaminas_ = egzaminas;
+    galutinisVid_ = 0.0;
+    galutinisMed_ = 0.0;
+
+    return in;
+}
+
 double skaiciuotiVidurki(const Studentas& studentas) {
     if (studentas.namuDarbai().empty()) {
         return 0;

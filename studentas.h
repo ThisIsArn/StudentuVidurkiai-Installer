@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <istream>
 
 class Studentas {
 private:
@@ -21,6 +22,12 @@ public:
               const std::string& pavarde,
               const std::vector<int>& namuDarbai,
               int egzaminas);
+
+    // Konstruktorius duomenu nuskaitymui
+    Studentas(std::istream& in, int ndKiekis);
+
+    //Studento duomenu nuskaitymas
+    std::istream& readStudent(std::istream& in, int ndkiekis);
 
     // Get'eriai
     const std::string& vardas() const {

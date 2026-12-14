@@ -36,26 +36,9 @@ void nuskaitytiFailaImpl(Konteineris& studentai,
     }
 
     Studentas studentas;
-    string vardas, pavarde;
 
-    while (failas >> vardas >> pavarde) {
-        studentas.setVardas(vardas);
-        studentas.setPavarde(pavarde);
-
-        int pazymys;
-
-        for (int i = 0; i < ndKiekis; i++) {
-            failas >> pazymys;
-            studentas.pridetiPazymi(pazymys);
-        }
-
-        int egzaminas;
-        failas >> egzaminas;
-        studentas.setEgzaminas(egzaminas);
-
+    while (studentas.readStudent(failas, ndKiekis)) {
         studentai.push_back(studentas);
-
-        studentas = Studentas();
     }
 
     failas.close();
