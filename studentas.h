@@ -69,16 +69,6 @@ public:
     double galutinisMed() const {
         return galutinisMed_;
     }
-
-    // Set'eriai
-    void setVardas(const std::string& vardas) {
-        vardas_ = vardas;
-    }
-    void setPavarde(const std::string& pavarde) {
-        pavarde_ = pavarde;
-    }
-    void pridetiPazymi(int pazymys);
-    void setEgzaminas(int egzaminas);
 };
 
 #endif

@@ -195,17 +195,16 @@ int vykdytiPrograma() {
         char darStudentas = 't';
 
         while (darStudentas == 't' || darStudentas == 'T') {
-            Studentas studentas;
+            vector<int> namuDarbai;
+            int egzaminas = 0;
     
             cout << "Iveskite studento varda: ";
             string vardas;
             cin >> vardas;
-            studentas.setVardas(vardas);
 
             cout << "Iveskite studento pavarde: ";
             string pavarde;
             cin >> pavarde;
-            studentas.setPavarde(pavarde);
 
             int ivedimoBudas;
 
@@ -229,7 +228,7 @@ int vykdytiPrograma() {
                         cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10: ";
                     }
 
-                    studentas.pridetiPazymi(pazymys);
+                    namuDarbai.push_back(pazymys);
 
                     cout << "Ar norite ivesti dar viena pazymi? (t/n): ";
                     cin >> pasirinkimas;
@@ -237,7 +236,6 @@ int vykdytiPrograma() {
                 } while (pasirinkimas == 't' || pasirinkimas == 'T');
 
                 cout << "Iveskite egzamino pazymi: ";
-                int egzaminas;
 
                 while (!(cin >> egzaminas) || egzaminas < 1 || egzaminas > 10) {
                     cin.clear();
@@ -245,30 +243,37 @@ int vykdytiPrograma() {
 
                     cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10: ";
                 }
-
-                studentas.setEgzaminas(egzaminas);
             }
             else if (ivedimoBudas == 2) {
                 int kiekis;
 
                 cout << "Kiek namu darbu pazymiu sugeneruoti? ";
-                cin >> kiekis;
-
-                for (int i = 0; i < kiekis; i++) {
-                    studentas.pridetiPazymi(rand() % 10 + 1);
+                if (!(cin >> kiekis) || kiekis < 1) {
+                    cout << "Neteisingas pazymiu kiekis.\n";
+                    return 1;
                 }
 
-                studentas.setEgzaminas(rand() % 10 + 1);
+                for (int i = 0; i < kiekis; i++) {
+                    namuDarbai.push_back(rand() % 10 + 1);
+                }
+
+                egzaminas = rand() % 10 + 1;
 
                 cout << "Sugeneruoti namu darbu pazymiai: ";
 
-                for (int pazymys : studentas.namuDarbai()) {
+                for (int pazymys : namuDarbai) {
                     cout << pazymys << " ";
                 }
 
                 cout << "\nSugeneruotas egzamino pazymys: "
-                     << studentas.egzaminas() << endl;
+                     << egzaminas << endl;
             }
+            if (ivedimoBudas != 1 && ivedimoBudas != 2) {
+                cout << "Neteisingas pasirinkimas.\n";
+                return 1;
+            }
+
+            Studentas studentas(vardas, pavarde, namuDarbai, egzaminas);
             studentai.push_back(studentas);
 
             cout << "Ar norite ivesti dar viena studenta? (t/n): ";

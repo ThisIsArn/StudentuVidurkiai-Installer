@@ -121,24 +121,6 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
 // Destruktorius
 Studentas::~Studentas() = default;
 
-// Namu darbu pazymio pridejimas
-void Studentas::pridetiPazymi(int pazymys) {
-    if (pazymys < 1 || pazymys > 10) {
-        throw std::invalid_argument("Neteisingas namu darbu pazymys");
-    }
-
-    namuDarbai_.push_back(pazymys);
-}
-
-// Egzamino pazymio nustatymas
-void Studentas::setEgzaminas(int egzaminas) {
-    if (egzaminas < 1 || egzaminas > 10) {
-        throw std::invalid_argument("Neteisingas egzamino pazymys");
-    }
-
-    egzaminas_ = egzaminas;
-}
-
 double Studentas::skaiciuotiVidurki() const {
     if (namuDarbai_.empty()) {
         return 0.0;
