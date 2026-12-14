@@ -77,12 +77,8 @@ public:
     void setPavarde(const std::string& pavarde) {
         pavarde_ = pavarde;
     }
-    void pridetiPazymi(int pazymys) {
-        namuDarbai_.push_back(pazymys);
-    }
-    void setEgzaminas(int egzaminas) {
-        egzaminas_ = egzaminas;
-    }
+    void pridetiPazymi(int pazymys);
+    void setEgzaminas(int egzaminas);
 };
 
 #endif

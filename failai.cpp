@@ -36,9 +36,17 @@ void nuskaitytiFailaImpl(Konteineris& studentai,
     }
 
     Studentas studentas;
+    size_t irasoNumeris = 1;
 
-    while (studentas.readStudent(failas, ndKiekis)) {
+    while (failas >> ws && !failas.eof()) {
+        if (!studentas.readStudent(failas, ndKiekis)) {
+            cerr << "Klaida skaitant studento irasa Nr. "
+                 << irasoNumeris << endl;
+            break;
+        }
+
         studentai.push_back(studentas);
+        irasoNumeris++;
     }
 
     failas.close();

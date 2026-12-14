@@ -9,6 +9,7 @@
 #include <chrono>
 #include <iterator>
 #include <type_traits>
+#include <limits>
 #include "studentas.h"
 #include "failai.h"
 
@@ -220,7 +221,13 @@ int vykdytiPrograma() {
 
                 do {
                     cout << "Iveskite namu darbu pazymi: ";
-                    cin >> pazymys;
+
+                    while (!(cin >> pazymys) || pazymys < 1 || pazymys > 10) {
+                        cin.clear();
+                        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+                        cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10: ";
+                    }
 
                     studentas.pridetiPazymi(pazymys);
 
@@ -228,10 +235,17 @@ int vykdytiPrograma() {
                     cin >> pasirinkimas;
 
                 } while (pasirinkimas == 't' || pasirinkimas == 'T');
-    
+
                 cout << "Iveskite egzamino pazymi: ";
                 int egzaminas;
-                cin >> egzaminas;
+
+                while (!(cin >> egzaminas) || egzaminas < 1 || egzaminas > 10) {
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+                    cout << "Neteisingas pazymys. Iveskite skaiciu nuo 1 iki 10: ";
+                }
+
                 studentas.setEgzaminas(egzaminas);
             }
             else if (ivedimoBudas == 2) {

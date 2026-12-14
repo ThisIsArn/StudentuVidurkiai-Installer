@@ -1,6 +1,7 @@
 #include "studentas.h"
 #include <algorithm>
 #include <utility>
+#include <stdexcept>
 
 using namespace std;
 
@@ -17,7 +18,17 @@ Studentas::Studentas(const std::string& vardas,
       namuDarbai_(namuDarbai),
       egzaminas_(egzaminas),
       galutinisVid_(0.0),
-      galutinisMed_(0.0) {}
+      galutinisMed_(0.0) {
+        for (int pazymys : namuDarbai_) {
+            if (pazymys < 1 || pazymys > 10) {
+                throw std::invalid_argument("Neteisingas namu darbu pazymys");
+            }
+        }
+
+        if (egzaminas_ < 1 || egzaminas_ > 10) {
+            throw std::invalid_argument("Neteisingas egzamino pazymys");
+        }
+      }
 
 // Konstruktorius duomenu nuskaitymui
 Studentas::Studentas(std::istream& in, int ndKiekis)
@@ -38,14 +49,16 @@ std::istream& Studentas::readStudent(std::istream& in, int ndKiekis) {
     for (int i = 0; i < ndKiekis; i++) {
         int pazymys;
 
-        if (!(in >> pazymys)) {
+        if (!(in >> pazymys) || pazymys < 1 || pazymys > 10) {
+            in.setstate(std::ios::failbit);
             return in;
         }
 
         namuDarbai.push_back(pazymys);
     }
 
-    if (!(in >> egzaminas)) {
+    if (!(in >> egzaminas) || egzaminas < 1 || egzaminas > 10) {
+        in.setstate(std::ios::failbit);
         return in;
     }
 
@@ -107,6 +120,24 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
 
 // Destruktorius
 Studentas::~Studentas() = default;
+
+// Namu darbu pazymio pridejimas
+void Studentas::pridetiPazymi(int pazymys) {
+    if (pazymys < 1 || pazymys > 10) {
+        throw std::invalid_argument("Neteisingas namu darbu pazymys");
+    }
+
+    namuDarbai_.push_back(pazymys);
+}
+
+// Egzamino pazymio nustatymas
+void Studentas::setEgzaminas(int egzaminas) {
+    if (egzaminas < 1 || egzaminas > 10) {
+        throw std::invalid_argument("Neteisingas egzamino pazymys");
+    }
+
+    egzaminas_ = egzaminas;
+}
 
 double Studentas::skaiciuotiVidurki() const {
     if (namuDarbai_.empty()) {
