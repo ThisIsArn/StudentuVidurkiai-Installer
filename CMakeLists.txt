@@ -1,12 +1,32 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(StudentuVidurkiai VERSION 1.0 LANGUAGES CXX)
+project(StudentuVidurkiai VERSION 1.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Kompiliatoriaus optimizavimo Lygis
+set(OPT_LEVEL "0" CACHE STRING "Optimizavimo lygis (0-3)")
+
+if(NOT OPT_LEVEL MATCHES "^[0-3]$")
+    message(FATAL_ERROR "Neteisingas optimizavimo lygis")
+endif()
 
 add_executable(StudentuVidurkiai
     main.cpp
     studentas.cpp
     failai.cpp
 )
+
+target_compile_options(StudentuVidurkiai PRIVATE -O${OPT_LEVEL})
+
+# Studentas klases automatiniai testai
+add_executable(test_studentas
+    test_studentas.cpp
+    studentas.cpp
+)
+
+target_compile_options(test_studentas PRIVATE -UNDERBUG)
+
+enable_testing()
+add_test(NAME StudentasTestai COMMAND test_studentas)
