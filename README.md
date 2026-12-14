@@ -45,9 +45,19 @@ Objektinio programavimo užduotis.
 - CMake kompiliavimo sistema (C++17).
 - Automatizuotas 81 spartos bandymo vykdymas ir rezultatų išsaugojimas CSV formatu.
 
+### v1.1
+
+- `Studentas` struktūra pakeista klase su privačiais duomenų laukais ir viešais `const` skaitymo metodais.
+- Realizuoti numatytasis, parametrizuotas ir srauto konstruktoriai, kopijavimo bei perkėlimo konstruktoriai ir priskyrimo operatoriai, destruktorius (Rule of Five).
+- Galutinių pažymių skaičiavimas perkeltas į klasę; pašalinti vieši atskirų laukų keitimo metodai.
+- Pridėta pažymių intervalo (1–10) validacija ir netinkamų failo įrašų aptikimas.
+- Pridėti automatiniai klasės testai ir CTest integracija.
+- Palygintos v1.0 ir v1.1 realizacijos naudojant keturis optimizavimo lygius.
+- Išsaugota ankstesnė Git istorija naujoje `StudentuVidurkiai-OOP` saugykloje.
+
 ## Programos paleidimas
 
-### Diegimas ir kompiliavimas naudojant CMake (v1.0)
+### Diegimas ir kompiliavimas naudojant CMake (v1.1)
 
 Reikalingas C++17 palaikantis kompiliatorius, CMake 3.16 arba naujesnis ir pasirinkta kompiliavimo sistema (šiame tyrime – Ninja).
 
@@ -57,13 +67,23 @@ Windows sistemoje, naudojant MSYS2 UCRT64 terminalą, reikalingus įrankius gali
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-Atsisiuntus v1.0 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
+Atsisiuntus v1.1 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
 
 ```bash
-cmake -S . -B build -G Ninja
+cmake -S . -B build -G Ninja -DOPT_LEVEL=2
 cmake --build build
 ./build/StudentuVidurkiai.exe
 ```
+
+Optimizavimo lygis pasirenkamas parametru `OPT_LEVEL` (0-3, numatytasis 0). Konfigūracija skirta GCC kompiliatoriui.
+
+Automatinių klasės testų paleidimas:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Testai naudoja `assert`; CMake testų taikiniui palieka tikrinimus įjungtus. Testuojami pagrindiniai konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas ir netinkamų duomenų atmetimas. Tai nėra visų galimų įvesties atvejų patikra.
 
 ### Naudojimosi instrukcija
 
@@ -81,7 +101,7 @@ Programa išveda operacijų laikus, atminties įverčius ir grupių dydžius. Re
 Kompiliavimas naudojant g++:
 
 ```bash
-g++ main.cpp studentas.cpp failai.cpp -o main.exe
+g++ -std=c++17 main.cpp studentas.cpp failai.cpp -o main.exe
 ```
 
 Programos paleidimas:
@@ -93,13 +113,19 @@ Programos paleidimas:
 ## Programos failai
 
 - `main.cpp` – pagrindinė programos logika.
-- `studentas.h` – studento struktūra ir funkcijų deklaracijos.
-- `studentas.cpp` – pažymių skaičiavimo funkcijos.
+- `studentas.h` – studento klasė ir jos sąsaja (v1.1).
+- `studentas.cpp` – klasės konstruktoriai, operatoriai, nuskaitymas ir pažymių skaičiavimas.
 - `failai.h` – darbo su failais funkcijų deklaracijos.
 - `failai.cpp` – failų nuskaitymas, generavimas ir rezultatų išvedimas.
 - `CMakeLists.txt` – CMake kompiliavimo konfigūracija.
 - `benchmark.sh` – automatizuoto testavimo scenarijus (Bash).
 - `benchmark_results/rezultatai.csv` – pirminiai v1.0 bandymų rezultatai.
+
+- `test_studentas.cpp` – automatiniai klasės testai.
+- `benchmark_oop.sh` – v1.1 struktūros ir klasės palyginimo scenarijus.
+- `benchmark_oop_results/rezultatai.csv` – 48 bandymų rezultatai.
+- `benchmark_oop_results/programu_dydziai.csv` – aštuonių vykdomųjų failų dydžiai.
+- `.gitattributes` – Bash scenarijų LF eilučių pabaigų nustatymas.
 
 ## Testavimo aplinka
 
@@ -107,7 +133,7 @@ Programos paleidimas:
 - Operatyvioji atmintis: 16 GB DDR4, 3200 MHz
 - Operacinė sistema: Windows
 - Kompiliatorius: g++ (MSYS2 UCRT64)
-- Papildomos kompiliatoriaus optimizacijos nenaudotos.
+- v0.2–v1.0 tyrimuose papildomos kompiliatoriaus optimizacijos nenaudotos. v1.1 tyrime naudoti -O0, -O1, -O2 ir -O3 optimizavimo lygiai.
 
 ## v0.2 Studentų failų generavimo tyrimas
 
@@ -527,3 +553,100 @@ Visų 81 bandymo grupių dydžiai sutapo su ankstesnių tyrimų rezultatais.
 ![List S3](screenshots/v1_list_s3.png)
 
 Visų šešių strategijų nuotraukose pateikti automatizuoto testavimo pirmojo bandymo su 10 000 studentų rezultatai. Nuotraukose matomi pavienių bandymų rezultatai, o tyrimo lentelėse pateikti trijų bandymų aritmetiniai vidurkiai.
+
+## v1.1 - Struktūros ir klasės spartos tyrimas
+
+### Klasės realizacija
+
+Privatūs `Studentas` laukai pasiekiami per viešus skaitymo metodus. Parametrizuotas konstruktorius tikrina pažymius, o srauto konstruktorius naudoja `readStudent()`. Nesėkmingai nuskaičius įrašą, ankstesni objekto duomenys nekeičiami. Failo skaitymas sustabdomas aptikus netinkamą įrašą; iki klaidos perskaityti studentai išsaugomi. Kopijavimo operacijos kopijuoja objekto duomenis, perkėlimo operacijos perduoda eilučių ir vektoriaus išteklius. Numatytasis destruktorius leidžia standartinės bibliotekos nariams patiems atlaisvinti išteklius. Galutinio pažymio formulė nepakeista.
+
+### Tyrimo metodika
+
+Naudota anksčiau aprašyta testavimo sistema, GCC 15.2.0 (MSYS2 UCRT64), GNU C++17. Abiem versijoms pasirinktas `std::list` ir trečioji skirstymo strategija (`splice()`), rūšiavimas pagal vardą ir skirstymas pagal galutinį vidurkį. Naudoti tie patys anksčiau sugeneruoti 100 000 ir 1 000 000 studentų failai. Kiekvienai versijos, optimizavimo lygio ir failo dydžio kombinacijai atlikti trys bandymai: iš viso 48 bandymai ir 26 400 000 apdorotų įrašų. Struktūros ir klasės bandymai vykdyti pakaitomis. Du preliminarūs bandymai į vidurkius neįtraukti.
+
+### Tyrimo pakartojimas
+
+Reikalingos dvi gretimos saugyklos: `StudentuVidurkiai` (v1.0) ir `StudentuVidurkiai-OOP` (v1.1). Originalios saugyklos kataloge turi būti tyrimo duomenų failai `generuoti100000.txt` ir `generuoti1000000.txt`. Naujoje saugykloje vykdomos komandos:
+
+```bash
+mkdir -p benchmark_oop_build
+for level in 0 1 2 3; do
+    g++ -std=gnu++17 -O${level} \
+        ../StudentuVidurkiai/main.cpp \
+        ../StudentuVidurkiai/studentas.cpp \
+        ../StudentuVidurkiai/failai.cpp \
+        -o benchmark_oop_build/struct_O${level}.exe || break
+done
+for level in 0 1 2 3; do
+    cmake -S . -B build_O${level} -G Ninja -DOPT_LEVEL=${level} &&
+    cmake --build build_O${level} || break
+done
+bash benchmark_oop.sh
+```
+
+Prieš paleidžiant scenarijų būtina įsitikinti, kad visi aštuoni vykdomieji failai sukurti sėkmingai. Scenarijus tikrina konkrečių originalių duomenų failų grupių dydžius; sugeneravus kitus atsitiktinius duomenis, tikėtinas grupių reikšmes reikia atnaujinti. Pakartotinis paleidimas perrašo CSV ir bandymų žurnalus. Pirminiai duomenys: [laikai](benchmark_oop_results/rezultatai.csv), [failų dydžiai](benchmark_oop_results/programu_dydziai.csv).
+
+### Visų operacijų vidurkiai (s)
+
+Bendras laikas – penkių matuojamų operacijų suma, ne viso proceso trukmė. Lentelėse pateikti trijų bandymų aritmetiniai vidurkiai.
+
+| Studentai | Optimizacija | Versija | Nuskaitymas | Skaičiavimas | Rūšiavimas | Skirstymas | Išvedimas | Bendrai |
+|---:|---|---|---:|---:|---:|---:|---:|---:|
+| 100 000 | -O0 | Struct | 0.173507 | 0.029643 | 0.054187 | 0.005819 | 0.165313 | 0.428469 |
+| 100 000 | -O0 | Class | 0.185064 | 0.029816 | 0.057019 | 0.005527 | 0.167146 | 0.444572 |
+| 100 000 | -O1 | Struct | 0.102934 | 0.014684 | 0.018092 | 0.002894 | 0.155685 | 0.294288 |
+| 100 000 | -O1 | Class | 0.105651 | 0.013348 | 0.015702 | 0.002852 | 0.156544 | 0.294097 |
+| 100 000 | -O2 | Struct | 0.097822 | 0.014699 | 0.015714 | 0.002628 | 0.154461 | 0.285324 |
+| 100 000 | -O2 | Class | 0.103074 | 0.012439 | 0.015369 | 0.002694 | 0.156319 | 0.289895 |
+| 100 000 | -O3 | Struct | 0.103843 | 0.013427 | 0.016956 | 0.002830 | 0.160267 | 0.297323 |
+| 100 000 | -O3 | Class | 0.101322 | 0.013792 | 0.015895 | 0.002591 | 0.156110 | 0.289711 |
+| 1 000 000 | -O0 | Struct | 1.727900 | 0.291561 | 0.617913 | 0.055539 | 1.648047 | 4.340960 |
+| 1 000 000 | -O0 | Class | 1.778917 | 0.293199 | 0.660465 | 0.056711 | 1.643553 | 4.432845 |
+| 1 000 000 | -O1 | Struct | 0.988266 | 0.141535 | 0.208943 | 0.027997 | 1.520443 | 2.887185 |
+| 1 000 000 | -O1 | Class | 1.033043 | 0.130707 | 0.208430 | 0.028216 | 1.509883 | 2.910280 |
+| 1 000 000 | -O2 | Struct | 0.977021 | 0.140868 | 0.206849 | 0.025838 | 1.520827 | 2.871403 |
+| 1 000 000 | -O2 | Class | 1.036710 | 0.126056 | 0.210426 | 0.025710 | 1.524020 | 2.922921 |
+| 1 000 000 | -O3 | Struct | 0.975517 | 0.134178 | 0.209882 | 0.026394 | 1.522747 | 2.868719 |
+| 1 000 000 | -O3 | Class | 1.014997 | 0.122991 | 0.205937 | 0.025645 | 1.510540 | 2.880110 |
+
+### Bendro laiko palyginimas
+
+Pokytis = (klasės laikas − struktūros laikas) / struktūros laikas × 100 %.
+
+| Studentai | Optimizacija | Struct (s) | Class (s) | Pokytis (%) |
+|---:|---|---:|---:|---:|
+| 100000 | -O0 | 0.428469 | 0.444572 | +3.76 |
+| 100000 | -O1 | 0.294288 | 0.294097 | -0.06 |
+| 100000 | -O2 | 0.285324 | 0.289895 | +1.60 |
+| 100000 | -O3 | 0.297323 | 0.289711 | -2.56 |
+| 1000000 | -O0 | 4.340960 | 4.432845 | +2.12 |
+| 1000000 | -O1 | 2.887185 | 2.910280 | +0.80 |
+| 1000000 | -O2 | 2.871403 | 2.922921 | +1.79 |
+| 1000000 | -O3 | 2.868719 | 2.880110 | +0.40 |
+
+### Vykdomųjų failų dydžiai
+
+| Optimizacija | Struct (baitai) | Class (baitai) | Klasės dydžio pokytis (%) |
+|---|---:|---:|---:|
+| -O0 | 395045 | 414586 | +4.95 |
+| -O1 | 241676 | 225310 | -6.77 |
+| -O2 | 225868 | 220606 | -2.33 |
+| -O3 | 249192 | 220845 | -11.38 |
+
+### Studentų pasiskirstymas
+
+| Studentai | Vargšiukai | Kietiakai |
+|---:|---:|---:|
+| 100 000 | 39 198 | 60 802 |
+| 1 000 000 | 390 131 | 609 869 |
+
+Visų 48 bandymų grupių dydžiai sutapo su ankstesniais rezultatais.
+
+### v1.1 tyrimo išvados
+
+- Optimizavimas sumažino abiejų realizacijų bendrą išmatuotą laiką ir vykdomųjų failų dydį, palyginti su -O0.
+- Su 1 000 000 studentų sparčiausias abiejų realizacijų vidurkis gautas naudojant -O3: struktūra – apie 2,869 s, klasė – apie 2,880 s. Klasės laikas didesnis tik apie 0,40 %.
+- Klasės realizacija su -O3 apdorojo milijoną studentų apie 1,54 karto sparčiau nei su -O0.
+- Mažiausias klasės vykdomasis failas gautas naudojant -O2 (220 606 baitai). Su -O3 klasės failas apie 11,38 % mažesnis nei struktūros failas.
+- Optimizuotų realizacijų sparta panaši. Nedideli skirtumai gali priklausyti nuo sistemos apkrovos, failų spartinančiosios atminties ir kitų matavimo svyravimų. Trys pakartojimai neleidžia patikimai nustatyti labai mažų skirtumų reikšmingumo.
+- Lyginamos visos dviejų programos versijų realizacijos, įskaitant papildomą duomenų validaciją, o ne izoliuotas C++ `struct` ir `class` raktažodžių poveikis. Rezultatai neįrodo, kad klasės savaime yra spartesnės ar lėtesnės.
