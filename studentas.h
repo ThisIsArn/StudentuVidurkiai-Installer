@@ -29,6 +29,12 @@ public:
     //Studento duomenu nuskaitymas
     std::istream& readStudent(std::istream& in, int ndkiekis);
 
+    // Kopijavimo konstruktorius
+    Studentas(const Studentas& kitas);
+
+    // Kopijavimo priskyrimo operatorius
+    Studentas& operator=(const Studentas& kitas);
+
     // Get'eriai
     const std::string& vardas() const {
         return vardas_;

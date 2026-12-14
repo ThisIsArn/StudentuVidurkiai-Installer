@@ -58,6 +58,29 @@ std::istream& Studentas::readStudent(std::istream& in, int ndKiekis) {
     return in;
 }
 
+// Kopijavimo konstruktorius
+Studentas::Studentas(const Studentas& kitas)
+    : vardas_(kitas.vardas_),
+      pavarde_(kitas.pavarde_),
+      namuDarbai_(kitas.namuDarbai_),
+      egzaminas_(kitas.egzaminas_),
+      galutinisVid_(kitas.galutinisVid_),
+      galutinisMed_(kitas.galutinisMed_) {}
+
+// Kopijavimo priskyrimo operatorius
+Studentas& Studentas::operator=(const Studentas& kitas) {
+    if (this != &kitas) {
+        vardas_ = kitas.vardas_;
+        pavarde_ = kitas.pavarde_;
+        namuDarbai_ = kitas.namuDarbai_;
+        egzaminas_ = kitas.egzaminas_;
+        galutinisVid_ = kitas.galutinisVid_;
+        galutinisMed_ = kitas.galutinisMed_;
+    }
+
+    return *this;
+}
+
 double skaiciuotiVidurki(const Studentas& studentas) {
     if (studentas.namuDarbai().empty()) {
         return 0;
