@@ -1,5 +1,6 @@
 #include "studentas.h"
 #include <algorithm>
+#include <utility>
 
 using namespace std;
 
@@ -80,6 +81,32 @@ Studentas& Studentas::operator=(const Studentas& kitas) {
 
     return *this;
 }
+
+// Perkelimo konstruktorius
+Studentas::Studentas(Studentas&& kitas) noexcept
+    : vardas_(std::move(kitas.vardas_)),
+      pavarde_(std::move(kitas.pavarde_)),
+      namuDarbai_(std::move(kitas.namuDarbai_)),
+      egzaminas_(kitas.egzaminas_),
+      galutinisVid_(kitas.galutinisVid_),
+      galutinisMed_(kitas.galutinisMed_) {}
+
+// Perkelimo priskyrimo operatorius
+Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
+    if (this != &kitas) {
+        vardas_ = std::move(kitas.vardas_);
+        pavarde_ = std::move(kitas.pavarde_);
+        namuDarbai_ = std::move(kitas.namuDarbai_);
+        egzaminas_ = kitas.egzaminas_;
+        galutinisVid_ = kitas.galutinisVid_;
+        galutinisMed_ = kitas.galutinisMed_;
+    }
+
+    return *this;
+}
+
+// Destruktorius
+Studentas::~Studentas() = default;
 
 double skaiciuotiVidurki(const Studentas& studentas) {
     if (studentas.namuDarbai().empty()) {

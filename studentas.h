@@ -35,6 +35,15 @@ public:
     // Kopijavimo priskyrimo operatorius
     Studentas& operator=(const Studentas& kitas);
 
+    // Perkelimo konstruktorius
+    Studentas(Studentas&& kitas) noexcept;
+
+    // Perkelimo priskyrimo operatorius
+    Studentas& operator=(Studentas&& kitas) noexcept;
+
+    // Destruktorius
+    ~Studentas();
+
     // Get'eriai
     const std::string& vardas() const {
         return vardas_;
