@@ -67,9 +67,18 @@ Objektinio programavimo užduotis.
 - Atnaujinta CMake konfigūracija ir patikrintas testų veikimas Release režimu.
 - Pridėtos funkcionalumo ir testavimo ekrano nuotraukos.
 
+### v1.5
+
+- Sukurta abstrakti bazinė klasė `Zmogus` su grynai virtualiu metodu ir virtualiu destruktoriumi.
+- `Studentas` klasė viešai paveldi `Zmogus` klasę; vardas ir pavardė saugomi bazinėje klasėje.
+- Išsaugoti Rule of Three ir Rule of Five metodai bei perkrauti srautų operatoriai.
+- Polimorfinis rezultatų išvedimas integruotas į konsolės ir failų išvestį.
+- Pridėti abstrakcijos, paveldėjimo, polimorfizmo ir virtualaus destruktoriaus testai.
+- Patikrintas abiejų konteinerių veikimas ir CTest testų rinkinys Release režimu.
+
 ## Programos paleidimas
 
-### Diegimas ir kompiliavimas naudojant CMake (v1.2)
+### Diegimas ir kompiliavimas naudojant CMake (v1.5)
 
 Reikalingas C++17 palaikantis kompiliatorius, CMake 3.16 arba naujesnis ir pasirinkta kompiliavimo sistema (šiame tyrime – Ninja).
 
@@ -79,7 +88,7 @@ Windows sistemoje, naudojant MSYS2 UCRT64 terminalą, reikalingus įrankius gali
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-Atsisiuntus v1.2 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
+Atsisiuntus v1.5 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
 
 ```bash
 cmake -S . -B build -G Ninja -DOPT_LEVEL=2
@@ -95,7 +104,7 @@ Automatinių klasės testų paleidimas:
 ctest --test-dir build --output-on-failure
 ```
 
-Testai naudoja `assert`; CMake testų taikiniui naudojamas kompiliatoriaus parametras `-UNDEBUG`, užtikrinantis, kad tikrinimai išliktų įjungti ir Release režimu. Testuojami konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas, netinkamų duomenų atmetimas, perkrauti įvesties ir išvesties operatoriai bei darbas su failų srautais. Tai nėra visų galimų įvesties atvejų patikra.
+Testai naudoja `assert`; CMake testų taikiniui naudojamas kompiliatoriaus parametras `-UNDEBUG`, užtikrinantis, kad tikrinimai išliktų įjungti ir Release režimu. Testuojami konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas, netinkamų duomenų atmetimas, perkrauti įvesties ir išvesties operatoriai, darbas su failų srautais, abstrakcija, paveldėjimas ir polimorfizmas. Tai nėra visų galimų įvesties atvejų patikra.
 
 ### Naudojimosi instrukcija
 
@@ -113,7 +122,7 @@ Programa išveda operacijų laikus, atminties įverčius ir grupių dydžius. Re
 Kompiliavimas naudojant g++:
 
 ```bash
-g++ -std=c++17 main.cpp studentas.cpp failai.cpp -o main.exe
+g++ -std=c++17 main.cpp studentas.cpp failai.cpp zmogus.cpp -o main.exe
 ```
 
 Programos paleidimas:
@@ -125,7 +134,9 @@ Programos paleidimas:
 ## Programos failai
 
 - `main.cpp` – pagrindinė programos logika.
-- `studentas.h` – studento klasė, jos sąsaja ir perkrautų operatorių deklaracijos.
+- `zmogus.h` – abstrakčios bazinės klasės deklaracija.
+- `zmogus.cpp` – bazinės klasės konstruktorių ir destruktoriaus realizacija.
+- `studentas.h` – iš `Zmogus` paveldėta studento klasė, jos sąsaja ir perkrautų operatorių deklaracijos.
 - `studentas.cpp` – klasės konstruktoriai, operatoriai, nuskaitymas ir pažymių skaičiavimas.
 - `failai.h` – darbo su failais funkcijų deklaracijos.
 - `failai.cpp` – failų nuskaitymas, generavimas ir rezultatų išvedimas.
@@ -146,6 +157,8 @@ Programos paleidimas:
 - Operacinė sistema: Windows
 - Kompiliatorius: g++ (MSYS2 UCRT64)
 - v0.2–v1.0 tyrimuose papildomos kompiliatoriaus optimizacijos nenaudotos. v1.1 tyrime naudoti -O0, -O1, -O2 ir -O3 optimizavimo lygiai.
+
+Ankstesnių versijų tyrimų rezultatai ir jų kompiliavimo komandos pateikiami kaip istorinė dokumentacija. Norint pakartoti konkretų tyrimą, reikia naudoti atitinkamos versijos šaltinio kodą. v1.5 spartos tyrimas neatliktas.
 
 ## v0.2 Studentų failų generavimo tyrimas
 
@@ -568,7 +581,7 @@ Visų šešių strategijų nuotraukose pateikti automatizuoto testavimo pirmojo 
 
 ## v1.1 - Struktūros ir klasės spartos tyrimas
 
-Šiame skyriuje pateikiami v1.1 versijos istoriniai spartos tyrimo rezultatai. Norint pakartoti tyrimą, būtina naudoti būtent v1.0 ir v1.1 versijų šaltinio kodą. v1.2 versijoje pakeista duomenų nuskaitymo ir išvedimo realizacija, todėl ankstesni spartos rezultatai negali būti tiesiogiai priskiriami v1.2 versijai.
+Šiame skyriuje pateikiami v1.1 versijos istoriniai spartos tyrimo rezultatai. Norint pakartoti tyrimą, būtina naudoti būtent v1.0 ir v1.1 versijų šaltinio kodą. v1.2 versijoje pakeista duomenų nuskaitymo ir išvedimo realizacija, todėl ankstesni spartos rezultatai negali būti tiesiogiai priskiriami v1.2 ar v1.5 versijai.
 
 ### Klasės realizacija
 
@@ -666,6 +679,8 @@ Visų 48 bandymų grupių dydžiai sutapo su ankstesniais rezultatais.
 - Lyginamos visos dviejų programos versijų realizacijos, įskaitant papildomą duomenų validaciją, o ne izoliuotas C++ `struct` ir `class` raktažodžių poveikis. Rezultatai neįrodo, kad klasės savaime yra spartesnės ar lėtesnės.
 
 ## v1.2 - Rule of Three ir įvesties bei išvesties operatoriai
+
+Šis skyrius dokumentuoja v1.2 realizaciją ir jos bandymus. Čia pateiktos kompiliavimo komandos skirtos v1.2 šaltinio kodui; aktualios v1.5 komandos pateiktos programos paleidimo ir v1.5 skyriuose.
 
 ### Versijos tikslas
 
@@ -1024,3 +1039,231 @@ Sugeneruoti pažymiai ir galutiniai rezultatai gali skirtis kiekvieno programos 
 - Ankstesnių versijų funkcionalumas ir tyrimų rezultatai išsaugoti.
 
 v1.2 versijoje pagrindinis dėmesys skiriamas klasės sąsajai, operatorių realizacijai ir funkcionalumo testavimui. Naujas didelės apimties spartos tyrimas neatliktas.
+
+## v1.5 – Abstrakcija, paveldėjimas ir polimorfizmas
+
+### Versijos tikslas
+
+Ankstesnę `Studentas` klasę papildyti abstrakčia bazine klase `Zmogus`, bendrus žmogaus duomenis perkelti į bazinę klasę ir realizuoti polimorfinę išvestį. Išsaugoma v1.2 studentų apdorojimo logika, Rule of Three, Rule of Five ir perkrauti įvesties bei išvesties operatoriai.
+
+### Klasių hierarchija
+
+```mermaid
+classDiagram
+    Zmogus <|-- Studentas
+    class Zmogus {
+        <<abstract>>
+        #string vardas_
+        #string pavarde_
+        +vardas()
+        +pavarde()
+        +spausdinti(ostream) *
+    }
+    class Studentas {
+        -vector~int~ namuDarbai_
+        -int egzaminas_
+        -double galutinisVid_
+        -double galutinisMed_
+        +skaiciuotiGalutinius()
+        +spausdinti(ostream)
+    }
+```
+
+Diagramoje pateikti pagrindiniai duomenų laukai ir metodai, o ne visa klasių sąsaja.
+
+| Klasė | Paskirtis | Duomenys | Galima sukurti objektą? |
+|---|---|---|---|
+| `Zmogus` | Abstrakti bazinė klasė | Vardas, pavardė (`protected`) | Ne |
+| `Studentas` | Išvestinė klasė | Paveldėtas vardas ir pavardė, namų darbų bei egzamino pažymiai, du galutiniai pažymiai | Taip |
+
+### Abstrakti bazinė klasė Zmogus
+
+Klasė deklaruota `zmogus.h`, o konstruktoriai ir destruktorius realizuoti `zmogus.cpp`. Bendri vardo ir pavardės laukai yra `protected`, todėl juos gali pasiekti išvestinė klasė. Vieši `const` skaitymo metodai leidžia gauti šių laukų reikšmes.
+
+Svarbiausios deklaracijos:
+
+```cpp
+virtual ~Zmogus();
+virtual void spausdinti(std::ostream& out) const = 0;
+```
+
+Grynai virtualus metodas (`= 0`) daro klasę abstrakčią. Išvestinė konkreti klasė turi realizuoti šį metodą. Virtualus destruktorius leidžia korektiškai sunaikinti išvestinės klasės objektą per bazinės klasės rodyklę.
+
+#### Abstrakcijos demonstracija
+
+Atskirame laikiname faile `test_abstrakti.cpp` buvo pabandyta sukurti bazinės klasės objektą:
+
+```cpp
+#include "zmogus.h"
+
+int main() {
+    Zmogus zmogus;
+    return 0;
+}
+```
+
+Bandymą galima pakartoti sukūrus šį laikiną failą ir vykdant:
+
+```bash
+g++ -std=c++17 -c test_abstrakti.cpp -o test_abstrakti.o
+```
+
+Tikėtinas rezultatas – kompiliavimo klaida, nes `Zmogus` yra abstrakti klasė. GCC bandymo metu neleido deklaruoti abstraktaus tipo objekto ir nurodė grynai virtualų metodą `spausdinti`. Laikinas neigiamo testo failas nėra pagrindinio CMake projekto dalis.
+
+![Abstrakčios klasės objekto kūrimo klaida](screenshots/v15_abstrakti_klase.png)
+
+### Studentas klasės paveldėjimas
+
+```cpp
+class Studentas : public Zmogus {
+    // Studentui būdingi duomenys ir metodai
+};
+```
+
+Viešas paveldėjimas leidžia `Studentas` objektą naudoti per `Zmogus` nuorodą arba rodyklę. Vardo ir pavardės laukai bei jų skaitymo metodai nebedubliuojami `Studentas` klasėje. Parametrizuotas konstruktorius inicializuoja bazinę klasę per `Zmogus(vardas, pavarde)`.
+
+### Rule of Three ir Rule of Five išsaugojimas
+
+| Operacija | v1.5 realizacija |
+|---|---|
+| Kopijavimo konstruktorius | Inicializuoja bazinę dalį per `Zmogus(kitas)` ir kopijuoja studento laukus. |
+| Kopijavimo priskyrimas | Tikrina priskyrimą sau, kviečia `Zmogus::operator=(kitas)` ir kopijuoja studento laukus. |
+| Destruktorius | `~Studentas() override`, numatytoji realizacija; bazinis destruktorius virtualus. |
+| Perkėlimo konstruktorius | Inicializuoja bazinę dalį per `Zmogus(std::move(kitas))`, perkelia namų darbų vektorių ir kopijuoja skaitines reikšmes. |
+| Perkėlimo priskyrimas | Tikrina priskyrimą sau, perkelia bazinę dalį ir namų darbų vektorių, priskiria skaitines reikšmes. |
+
+Bazinėje klasėje kopijavimo ir perkėlimo operacijos aiškiai deklaruotos su `= default`. Tai svarbu, nes naudotojo deklaruotas destruktorius neleidžia automatiškai generuoti perkėlimo operacijų. Standartinės bibliotekos eilutės ir vektoriai patys valdo savo išteklius.
+
+### Polimorfizmas
+
+`Studentas` klasėje realizuotas bazinės klasės virtualus metodas:
+
+```cpp
+void Studentas::spausdinti(std::ostream& out) const {
+    out << *this;
+}
+```
+
+Deklaracijoje naudojamas `override`, todėl kompiliatorius patikrina, ar metodas atitinka bazinės klasės virtualų metodą. Išvesties formatavimas ir toliau atliekamas v1.2 perkrautu `operator<<`, nedubliuojant formatavimo logikos.
+
+Naudojimo per bazinės klasės nuorodą pavyzdys:
+
+```cpp
+Studentas studentas("Jonas", "Jonaitis", {8, 9, 10}, 8);
+studentas.skaiciuotiGalutinius();
+const Zmogus& zmogus = studentas;
+zmogus.spausdinti(std::cout);
+```
+
+Naudojimo per bazinės klasės rodyklę pavyzdys:
+
+```cpp
+const Zmogus* rodykle = &studentas;
+rodykle->spausdinti(std::cout);
+```
+
+Abiem atvejais kviečiama `Studentas::spausdinti()` realizacija. Objektas nekopijuojamas ir jo išvestinės klasės dalis neprarandama.
+
+### Integracija į pagrindinę programą
+
+| Failas | Pakeitimas |
+|---|---|
+| `main.cpp` | Konsolės išvestis per `const Zmogus&` ir `spausdinti(cout)`. |
+| `failai.cpp` | Failų išvestis per `const Zmogus&` ir `spausdinti(failas)`. |
+| `CMakeLists.txt` | Versija 1.5; `zmogus.cpp` įtrauktas į programos ir testų taikinius. |
+| `test_studentas.cpp` | Išsaugoti ankstesni testai ir pridėti paveldėjimo bei polimorfizmo tikrinimai. |
+
+Abiem išvesties atvejais išlaikomas ankstesnis stulpelių formatas ir eilutės pabaigos valdymas. Failų įvestis toliau naudoja `operator>>`. Konteineriai lieka `vector<Studentas>` ir `list<Studentas>`; jų keisti į rodyklių konteinerius nereikia. Skaičiavimo, rūšiavimo ir skirstymo algoritmai nepakeisti.
+
+### Automatiniai testai
+
+Kompiliavimo metu naudojami `static_assert` tikrinimai iš `<type_traits>`. Vykdymo metu naudojami `assert` tikrinimai.
+
+| Tikrinimas | Metodas | Rezultatas |
+|---|---|---|
+| `Zmogus` abstrakti klasė | `is_abstract<Zmogus>` | Sėkmingas |
+| `Studentas` paveldi `Zmogus` | `is_base_of<Zmogus, Studentas>` | Sėkmingas |
+| `Studentas` nėra abstrakti | `!is_abstract<Studentas>` | Sėkmingas |
+| Virtualus bazinis destruktorius | `has_virtual_destructor<Zmogus>` | Sėkmingas |
+| Paveldėti vardo ir pavardės metodai | Reikšmių palyginimas per bazinę nuorodą | Sėkmingas |
+| Polimorfizmas per nuorodą | Išvesties palyginimas su `operator<<` | Sėkmingas |
+| Polimorfizmas per rodyklę | Išvesties palyginimas su `operator<<` | Sėkmingas |
+| Dinaminio objekto sunaikinimas | `delete` per `Zmogus*` | Demonstracija atlikta |
+| Ankstesni konstruktorių, kopijavimo, perkėlimo, pažymių ir srautų testai | Išsaugoti v1.2 tikrinimai | Sėkmingi |
+
+Virtualaus destruktoriaus demonstracijoje sukuriama dinaminė `Studentas` objekto kopija, patikrinama jos polimorfinė išvestis ir objektas sunaikinamas per bazinės klasės rodyklę. Tai nėra atminties nutekėjimo tyrimas.
+
+#### Kompiliavimas ir testų paleidimas
+
+Naudota GCC 15.2.0, MSYS2 UCRT64, C++17, CMake ir Ninja.
+
+```bash
+cmake -S . -B build_v15 -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build_v15
+ctest --test-dir build_v15 --output-on-failure
+./build_v15/test_studentas.exe
+```
+
+Testų taikiniui naudojamas `-UNDEBUG`, todėl `assert` tikrinimai išlieka įjungti Release režimu. Pagrindinės programos optimizavimo lygis valdomas atskiru `OPT_LEVEL` parametru.
+
+Alternatyvus testų kompiliavimas:
+
+```bash
+g++ -std=c++17 test_studentas.cpp studentas.cpp zmogus.cpp -o test_studentas.exe
+./test_studentas.exe
+```
+
+| CTest rodiklis | Rezultatas |
+|---|---:|
+| Testų rinkiniai | 1 |
+| Sėkmingi | 1 |
+| Nesėkmingi | 0 |
+| Sėkmingumas | 100 % |
+| Testų rinkinio laikas | 0,05 s |
+| Bendras CTest laikas | 0,06 s |
+
+Vienas CTest testų rinkinys apima daugelį atskirų tikrinimų.
+
+![v1.5 CTest rezultatai](screenshots/v15_ctest.png)
+
+![Paveldėjimo ir polimorfizmo testai](screenshots/v15_paveldejimo_testai.png)
+
+### Integraciniai bandymai
+
+Abiem konteineriams naudotas tas pats `kursiokai.txt` failas, trečioji skirstymo strategija, rūšiavimas pagal vardą ir skirstymas pagal galutinį vidurkį.
+
+| Konteineris | Studentai | Vargšiukai | Kietiakai | Konsolės išvestis |
+|---|---:|---:|---:|---|
+| Vector | 5 | 0 | 5 | Sėkminga |
+| List | 5 | 0 | 5 | Sėkminga |
+
+| Vardas | Pavardė | Galutinis (Vid.) | Galutinis (Med.) |
+|---|---|---:|---:|
+| Arnas | Stanelis | 8.50 | 8.50 |
+| Jonas | Jonaitis | 7.50 | 7.50 |
+| Mantas | Mantaitis | 6.70 | 6.50 |
+| Petras | Petraitis | 8.90 | 9.00 |
+| Tadas | Tadaitis | 9.60 | 9.50 |
+
+Abiejų konteinerių konsolės rezultatai sutapo su v1.2 rezultatais. Vector bandymo metu papildomai peržiūrėti `kietiakai.txt` ir `vargsiukai.txt`: pirmame faile pateikti penki studentai, antrame – tik antraštė.
+
+#### Vector bandymas
+
+![v1.5 Vector veikimas](screenshots/v15_vector.png)
+
+#### List bandymas
+
+![v1.5 List veikimas](screenshots/v15_list.png)
+
+Nuotraukose matomi pavienių funkcionalumo bandymų laikai ir apytiksliai atminties įverčiai. Virtualių metodų realizacija gali pakeisti objekto dydį, todėl ankstesnių versijų atminties įverčiai nėra v1.5 matavimai.
+
+### v1.5 išvados
+
+- Realizuota abstrakti bazinė klasė `Zmogus`; tiesioginis jos objekto kūrimas neleidžiamas.
+- `Studentas` viešai paveldi bazinę klasę, išlaikydama studentui būdingus duomenis ir metodus.
+- Išsaugotos kopijavimo, perkėlimo ir destruktoriaus realizacijos bei srautų operatoriai.
+- Polimorfinė išvestis veikia per bazinės klasės nuorodą ir rodyklę, išlaikant ankstesnį formatavimą.
+- CMake kompiliavimas ir CTest testų rinkinys atlikti sėkmingai.
+- Abiejų konteinerių integraciniai bandymai su trečiąja strategija pateikė vienodus rezultatus.
+
+v1.5 versijoje dėmesys skiriamas objektinio programavimo principams ir funkcionalumo patikrai. Naujas didelės apimties spartos tyrimas neatliktas, o visos įvesties ir skirstymo kombinacijos iš naujo netestuotos. Ankstesnių versijų tyrimų duomenys išsaugoti kaip istoriniai rezultatai.
