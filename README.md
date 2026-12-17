@@ -55,9 +55,21 @@ Objektinio programavimo užduotis.
 - Palygintos v1.0 ir v1.1 realizacijos naudojant keturis optimizavimo lygius.
 - Išsaugota ankstesnė Git istorija naujoje `StudentuVidurkiai-OOP` saugykloje.
 
+### v1.2
+
+- Realizuoti perkrauti `Studentas` klasės įvesties (`operator>>`) ir išvesties (`operator<<`) operatoriai.
+- Įvesties operatorius integruotas į studentų duomenų nuskaitymą iš failų.
+- Išvesties operatorius integruotas į rezultatų išvedimą konsolėje ir failuose.
+- Įvesties operatorius tikrina pažymių reikšmes ir jų formatą.
+- Išplėsti Rule of Three metodų automatiniai testai.
+- Pridėta kopijavimo nepriklausomumo, priskyrimo sau ir destruktoriaus veikimo demonstracija.
+- Pridėti įvesties, išvesties ir failų srautų automatiniai testai.
+- Atnaujinta CMake konfigūracija ir patikrintas testų veikimas Release režimu.
+- Pridėtos funkcionalumo ir testavimo ekrano nuotraukos.
+
 ## Programos paleidimas
 
-### Diegimas ir kompiliavimas naudojant CMake (v1.1)
+### Diegimas ir kompiliavimas naudojant CMake (v1.2)
 
 Reikalingas C++17 palaikantis kompiliatorius, CMake 3.16 arba naujesnis ir pasirinkta kompiliavimo sistema (šiame tyrime – Ninja).
 
@@ -67,7 +79,7 @@ Windows sistemoje, naudojant MSYS2 UCRT64 terminalą, reikalingus įrankius gali
 pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
 ```
 
-Atsisiuntus v1.1 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
+Atsisiuntus v1.2 šaltinio kodą iš GitHub, projekto kataloge vykdomos komandos:
 
 ```bash
 cmake -S . -B build -G Ninja -DOPT_LEVEL=2
@@ -83,7 +95,7 @@ Automatinių klasės testų paleidimas:
 ctest --test-dir build --output-on-failure
 ```
 
-Testai naudoja `assert`; CMake testų taikiniui palieka tikrinimus įjungtus. Testuojami pagrindiniai konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas ir netinkamų duomenų atmetimas. Tai nėra visų galimų įvesties atvejų patikra.
+Testai naudoja `assert`; CMake testų taikiniui naudojamas kompiliatoriaus parametras `-UNDEBUG`, užtikrinantis, kad tikrinimai išliktų įjungti ir Release režimu. Testuojami konstruktoriai, kopijavimas, perkėlimas, pažymių skaičiavimas, netinkamų duomenų atmetimas, perkrauti įvesties ir išvesties operatoriai bei darbas su failų srautais. Tai nėra visų galimų įvesties atvejų patikra.
 
 ### Naudojimosi instrukcija
 
@@ -113,7 +125,7 @@ Programos paleidimas:
 ## Programos failai
 
 - `main.cpp` – pagrindinė programos logika.
-- `studentas.h` – studento klasė ir jos sąsaja (v1.1).
+- `studentas.h` – studento klasė, jos sąsaja ir perkrautų operatorių deklaracijos.
 - `studentas.cpp` – klasės konstruktoriai, operatoriai, nuskaitymas ir pažymių skaičiavimas.
 - `failai.h` – darbo su failais funkcijų deklaracijos.
 - `failai.cpp` – failų nuskaitymas, generavimas ir rezultatų išvedimas.
@@ -556,6 +568,8 @@ Visų šešių strategijų nuotraukose pateikti automatizuoto testavimo pirmojo 
 
 ## v1.1 - Struktūros ir klasės spartos tyrimas
 
+Šiame skyriuje pateikiami v1.1 versijos istoriniai spartos tyrimo rezultatai. Norint pakartoti tyrimą, būtina naudoti būtent v1.0 ir v1.1 versijų šaltinio kodą. v1.2 versijoje pakeista duomenų nuskaitymo ir išvedimo realizacija, todėl ankstesni spartos rezultatai negali būti tiesiogiai priskiriami v1.2 versijai.
+
 ### Klasės realizacija
 
 Privatūs `Studentas` laukai pasiekiami per viešus skaitymo metodus. Parametrizuotas konstruktorius tikrina pažymius, o srauto konstruktorius naudoja `readStudent()`. Nesėkmingai nuskaičius įrašą, ankstesni objekto duomenys nekeičiami. Failo skaitymas sustabdomas aptikus netinkamą įrašą; iki klaidos perskaityti studentai išsaugomi. Kopijavimo operacijos kopijuoja objekto duomenis, perkėlimo operacijos perduoda eilučių ir vektoriaus išteklius. Numatytasis destruktorius leidžia standartinės bibliotekos nariams patiems atlaisvinti išteklius. Galutinio pažymio formulė nepakeista.
@@ -650,3 +664,363 @@ Visų 48 bandymų grupių dydžiai sutapo su ankstesniais rezultatais.
 - Mažiausias klasės vykdomasis failas gautas naudojant -O2 (220 606 baitai). Su -O3 klasės failas apie 11,38 % mažesnis nei struktūros failas.
 - Optimizuotų realizacijų sparta panaši. Nedideli skirtumai gali priklausyti nuo sistemos apkrovos, failų spartinančiosios atminties ir kitų matavimo svyravimų. Trys pakartojimai neleidžia patikimai nustatyti labai mažų skirtumų reikšmingumo.
 - Lyginamos visos dviejų programos versijų realizacijos, įskaitant papildomą duomenų validaciją, o ne izoliuotas C++ `struct` ir `class` raktažodžių poveikis. Rezultatai neįrodo, kad klasės savaime yra spartesnės ar lėtesnės.
+
+## v1.2 - Rule of Three ir įvesties bei išvesties operatoriai
+
+### Versijos tikslas
+
+Išplėsti `Studentas` klasės funkcionalumą realizuojant perkrautus įvesties ir išvesties operatorius, patikrinti Rule of Three metodų veikimą ir užtikrinti patogų klasės naudojimą skirtinguose duomenų srautuose.
+
+Išsaugotas ankstesnių versijų funkcionalumas: abu studentų konteineriai, trys skirstymo strategijos, rūšiavimas, galutinių pažymių skaičiavimas ir rezultatų įrašymas į failus.
+
+### Rule of Three realizacija
+
+Rule of Three principas apima tris specialiuosius klasės metodus: kopijavimo konstruktorių, kopijavimo priskyrimo operatorių ir destruktorių.
+
+Visi trys metodai realizuoti v1.1 versijoje, o v1.2 versijoje išplėstas jų testavimas ir demonstravimas.
+
+| Metodas | Deklaracija | Paskirtis |
+|---|---|---|
+| Kopijavimo konstruktorius | `Studentas(const Studentas& kitas)` | Sukuria naują objektą kaip egzistuojančio objekto kopiją. |
+| Kopijavimo priskyrimo operatorius | `Studentas& operator=(const Studentas& kitas)` | Nukopijuoja duomenis į jau egzistuojantį objektą. |
+| Destruktorius | `~Studentas()` | Užbaigia objekto gyvavimo laiką ir leidžia atlaisvinti jo narių valdomus išteklius. |
+
+#### Kopijavimo konstruktorius
+
+Kopijuojami visi šeši klasės duomenų laukai:
+
+- Vardas.
+- Pavardė.
+- Namų darbų pažymių vektorius.
+- Egzamino pažymys.
+- Galutinis pažymys pagal vidurkį.
+- Galutinis pažymys pagal medianą.
+
+Naudojimo pavyzdys:
+
+```cpp
+Studentas originalas("Jonas", "Jonaitis", {8, 9, 10}, 8);
+originalas.skaiciuotiGalutinius();
+
+Studentas kopija(originalas);
+```
+Automatiniai testai patikrina visų šešių laukų reikšmių sutapimą ir tai, kad namų darbų vektoriai naudoja skirtingas atminties sritis.
+
+#### Kopijavimo priskyrimo operatorius
+
+Leidžia priskirti vieno studento duomenis kitam jau sukurtam objektui.
+
+```cpp
+Studentas kopija;
+kopija = originalas;
+```
+
+Operatorius tikrina, ar objektas nėra priskiriamas sau (`this != &kitas`).
+
+```cpp
+kopija = kopija;
+```
+
+Automatiniai testai patikrina visų laukų kopijavimą, nepriklausomą namų darbų vektoriaus atmintį ir duomenų išsaugojimą priskyrimo sau atveju.
+
+#### Destruktorius
+
+Destruktorius realizuotas naudojant numatytąją C++ realizaciją:
+
+```cpp
+Studentas::~Studentas() = default;
+```
+
+Kadangi klasėje naudojami `std::string` ir `std::vector`, šių narių valdomi ištekliai atlaisvinami automatiškai. Papildomas rankinis atminties atlaisvinimas nereikalingas.
+
+Objekto gyvavimo laikas demonstruojamas sukuriant laikiną objektą atskiroje srityje:
+
+```cpp
+{
+    Studentas laikinas("Tadas", "Tadaitis", {7, 8, 9}, 10);
+    laikinas.skaiciuotiGalutinius();
+
+    std::cout << laikinas << std::endl;
+}
+```
+
+Pasibaigus šiai sričiai, destruktorius iškviečiamas automatiškai.
+
+Demonstracija iliustruoja objekto gyvavimo laiką, tačiau nėra savarankiškas atminties nutekėjimo testas.
+
+#### Rule of Five
+
+Klasėje taip pat išsaugoti v1.1 versijoje realizuoti perkėlimo konstruktorius ir perkėlimo priskyrimo operatorius.
+
+Taigi klasė realizuoja ne tik Rule of Three, bet ir visus penkis Rule of Five metodus.
+
+### Perkrauti įvesties ir išvesties operatoriai
+
+Operatoriai deklaruoti `studentas.h` faile kaip `friend` funkcijos:
+
+```cpp
+friend std::istream& operator>>(std::istream& in, Studentas& studentas);
+
+friend std::ostream& operator<<(std::ostream& out, const Studentas& studentas);
+```
+
+Realizacijos pateiktos `studentas.cpp` faile.
+
+`friend` deklaracijos leidžia operatoriams tiesiogiai pasiekti privačius klasės laukus, neįvedant papildomų viešų laukų keitimo metodų.
+
+| Operatorius | Srautas | Paskirtis |
+|---|---|---|
+| `operator>>` | `std::istream` | Studentų duomenų nuskaitymas. |
+| `operator<<` | `std::ostream` | Suformatuotų studentų rezultatų išvedimas. |
+
+Abu operatoriai grąžina srauto nuorodą, todėl palaikomas nuoseklus kelių operatorių naudojimas.
+
+### Įvesties operatorius (`operator>>`)
+
+Įvesties operatorius nuskaito vieną studento įrašą iš vienos netuščios eilutės.
+
+Įvesties formatas:
+
+```text
+Vardas Pavarde ND1 ND2 ... Egzaminas
+```
+
+Paskutinė skaitinė reikšmė laikoma egzamino pažymiu, o visos prieš ją esančios skaitinės reikšmės – namų darbų pažymiais.
+
+Pavyzdys:
+
+```text
+Jonas Jonaitis 8 9 10 8
+```
+
+Operatorius:
+
+- Nuskaito vardą ir pavardę.
+- Nuskaito ir patikrina pažymių reikšmes.
+- Leidžia kintamą namų darbų pažymių kiekį.
+- Reikalauja bent egzamino pažymio.
+- Atmeta pažymius, nepatenkančius į intervalą nuo 1 iki 10.
+- Atmeta netinkamo formato pažymius, pavyzdžiui, `8abc`.
+- Aptikęs netinkamą įrašą nustato srauto `failbit` būseną.
+- Nesėkmingos įvesties atveju išsaugo ankstesnius objekto duomenis.
+- Sėkmingai nuskaičius naują įrašą, ankstesnės apskaičiuotos galutinių pažymių reikšmės nustatomos į nulį.
+
+Galutiniai pažymiai apskaičiuojami atskirai naudojant `skaiciuotiGalutinius()` metodą.
+
+#### Naudojimas su konsolės srautu
+
+Klasės naudotojas gali tiesiogiai naudoti perkrautą operatorių:
+
+```cpp
+Studentas studentas;
+
+if (std::cin >> studentas) {
+    studentas.skaiciuotiGalutinius();
+    std::cout << studentas << std::endl;
+}
+```
+
+Šiuo atveju visas studento įrašas įvedamas vienoje eilutėje.
+
+Tai klasės sąsajos naudojimo pavyzdys. Pagrindinės programos interaktyvus meniu išlaiko atskirų laukų įvedimą ir parametrizuoto konstruktoriaus naudojimą.
+
+#### Naudojimas su failų srautu
+
+```cpp
+std::ifstream failas("studentai.txt");
+Studentas studentas;
+
+if (failas >> studentas) {
+    studentas.skaiciuotiGalutinius();
+}
+```
+
+Šiame pavyzdyje failas prasideda tiesiogiai studento įrašu, be antraštės.
+
+Pagrindinėje programoje failo antraštė apdorojama atskirai, nustatomas namų darbų pažymių kiekis ir studentų įrašai nuskaitomi naudojant perkrautą operatorių.
+
+Papildomai tikrinama, ar nuskaitytų namų darbų pažymių kiekis sutampa su failo antrašte.
+
+Aptikus netinkamą įrašą, nuskaitymas sustabdomas, pateikiamas klaidos pranešimas su įrašo numeriu, o anksčiau sėkmingai nuskaityti studentai išsaugomi.
+
+### Išvesties operatorius (`operator<<`)
+
+Išvesties operatorius suformuoja studento duomenų eilutę, tinkamą išvedimui konsolėje arba rezultatų faile.
+
+| Laukas | Stulpelio plotis |
+|---|---:|
+| Vardas | 20 |
+| Pavardė | 20 |
+| Galutinis pažymys pagal vidurkį | 20 |
+| Galutinis pažymys pagal medianą | 21 |
+
+Naudojamas lygiavimas kairėje, `std::fixed`, `std::setprecision(2)` ir `std::setw()`.
+
+Stulpelių pločiai yra minimalūs: ilgesni tekstai nėra automatiškai trumpinami.
+
+Galutiniai pažymiai išvedami dviejų skaitmenų po kablelio tikslumu.
+
+Pavyzdys:
+
+```text
+Jonas               Jonaitis            8.50                8.50
+```
+
+Operatorius pats neprideda naujos eilutės simbolio. Tai leidžia klasės naudotojui pasirinkti papildomus išvedamus duomenis arba eilutės pabaigą.
+
+Po išvedimo atkuriamos ankstesnės srauto formatavimo vėliavėlės ir tikslumas.
+
+#### Išvedimas į konsolę
+
+```cpp
+std::cout << studentas << std::endl;
+```
+
+#### Išvedimas į failą
+
+```cpp
+std::ofstream failas("rezultatai.txt");
+failas << studentas << '\n';
+```
+
+#### Operatorius grandinėje
+
+```cpp
+std::cout << studentas1 << '\n'
+          << studentas2 << '\n';
+```
+
+Išvesties operatorius pateikia apskaičiuotus galutinius pažymius, o ne pradinius namų darbų ir egzamino pažymius. Todėl išvesties formatas nėra skirtas tiesioginiam pakartotiniam nuskaitymui naudojant įvesties operatorių.
+
+### Duomenų įvedimo ir išvedimo būdai
+
+| Būdas | Naudojama realizacija |
+|---|---|
+| Rankinis duomenų įvedimas | Interaktyvus meniu ir parametrizuotas konstruktorius. |
+| Automatinis pažymių generavimas | Atsitiktinių pažymių generavimas ir parametrizuotas konstruktorius. |
+| Duomenų nuskaitymas iš failo | Perkrautas `operator>>`. |
+| Tiesioginis įvedimas iš konsolės srauto | Perkrautas `operator>>`, naudojamas klasės sąsajoje. |
+| Rezultatų išvedimas konsolėje | Perkrautas `operator<<`. |
+| Rezultatų išvedimas į failus | Perkrautas `operator<<`. |
+
+Įvesties ir išvesties operatoriai veikia su standartiniais C++ srautais, todėl jų naudojimas neapsiriboja pagrindinės programos meniu.
+
+### Automatiniai testai
+
+Išplėstas `test_studentas.cpp` failas, išsaugant ankstesnius v1.1 testus.
+
+| Testuojamas funkcionalumas | Rezultatas |
+|---|---|
+| Numatytasis konstruktorius | Sėkmingas |
+| Parametrizuotas konstruktorius | Sėkmingas |
+| Galutinių pažymių skaičiavimas | Sėkmingas |
+| Kopijavimo konstruktorius | Sėkmingas |
+| Kopijavimo priskyrimo operatorius | Sėkmingas |
+| Kopijų nepriklausoma atmintis | Sėkmingas |
+| Priskyrimas sau | Sėkmingas |
+| Perkėlimo konstruktorius | Sėkmingas |
+| Perkėlimo priskyrimo operatorius | Sėkmingas |
+| Srauto konstruktorius | Sėkmingas |
+| Netinkamų pažymių atmetimas | Sėkmingas |
+| Įvesties operatorius | Sėkmingas |
+| Netinkamo skaičiaus formato atmetimas | Sėkmingas |
+| Įvestis be namų darbų pažymių | Sėkmingas |
+| Kelių studentų nuskaitymas | Sėkmingas |
+| Išvesties operatoriaus formatavimas | Sėkmingas |
+| Srauto nustatymų atkūrimas | Sėkmingas |
+| Išvesties operatorių grandinė | Sėkmingas |
+| Įvesties operatorius su failu | Sėkmingas |
+| Išvesties operatorius su failu | Sėkmingas |
+| Destruktoriaus veikimas | Gyvavimo srities demonstracija atlikta |
+
+Failų srautų testams sukuriami laikini failai, kurie po sėkmingo testavimo pašalinami.
+
+#### Testų paleidimas naudojant g++
+
+```bash
+g++ -std=c++17 test_studentas.cpp studentas.cpp -o test_studentas.exe
+./test_studentas.exe
+```
+
+#### Testų paleidimas naudojant CMake ir CTest
+
+```bash
+cmake -S . -B build_v12 -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build_v12
+ctest --test-dir build_v12 --output-on-failure
+```
+
+CMake konfigūracijoje testų taikiniui naudojamas `-UNDEBUG` parametras, kad `assert` tikrinimai nebūtų išjungti Release režimu.
+
+Atlikto CTest bandymo rezultatai:
+
+| Rodiklis | Rezultatas |
+|---|---:|
+| CTest testų rinkiniai | 1 |
+| Sėkmingi testų rinkiniai | 1 |
+| Nesėkmingi testų rinkiniai | 0 |
+| Sėkmingumas | 100 % |
+| Testų rinkinio vykdymo laikas | 0,05 s |
+| Bendras CTest laikas | 0,07 s |
+
+Vienas CTest testų rinkinys apima daugelį atskirų `assert` tikrinimų.
+
+### Integraciniai testai
+
+Patikrintas perkrautų operatorių veikimas pagrindinėje programoje.
+
+| Bandymas | Konteineris | Rezultatas |
+|---|---|---|
+| Duomenų nuskaitymas iš failo | Vector | 5 kietiakai, 0 vargšiukų |
+| Duomenų nuskaitymas iš failo | List | 5 kietiakai, 0 vargšiukų |
+| Rankinis pažymių įvedimas | Vector | Galutiniai pažymiai 8.50 ir 8.50 |
+| Atsitiktinis pažymių generavimas | List | Galutiniai pažymiai 5.80 ir 5.50 |
+| Netinkamo failo įrašo apdorojimas | Vector | Klaidingas įrašas atmestas, pirmasis studentas išsaugotas |
+
+Atsitiktinių pažymių bandymo metu sugeneruoti namų darbų pažymiai buvo 10, 3, 4, 4, 2, o egzamino pažymys – 7.
+
+Netinkamo failo įrašo bandymo metu programa aptiko netinkamą pažymį antrajame įraše, sustabdė nuskaitymą ir sėkmingai apdorojo pirmąjį studentą.
+
+Visi penki integraciniai bandymai atlikti sėkmingai.
+
+### v1.2 funkcionalumo demonstracija
+
+#### Rule of Three ir operatorių automatiniai testai
+
+![Rule of Three ir operatorių testai](screenshots/v12_rule_of_three.png)
+
+#### Rankinis studento duomenų įvedimas
+
+![Rankinis duomenų įvedimas](screenshots/v12_manual_input.png)
+
+#### Atsitiktinis pažymių generavimas
+
+![Atsitiktinis pažymių generavimas](screenshots/v12_random_input.png)
+
+Sugeneruoti pažymiai ir galutiniai rezultatai gali skirtis kiekvieno programos paleidimo metu.
+
+#### Studentų duomenų nuskaitymas iš failo
+
+![Duomenų nuskaitymas iš failo](screenshots/v12_file_input.png)
+
+#### Rezultatų išvedimas į failus
+
+![Rezultatų išvedimas į failus](screenshots/v12_file_output.png)
+
+#### Automatinių testų vykdymas naudojant CTest
+
+![CTest rezultatai](screenshots/v12_ctest.png)
+
+### v1.2 išvados
+
+- Realizuoti ir pagrindinėje programoje integruoti perkrauti įvesties bei išvesties operatoriai.
+- Patikrintas visų Rule of Three metodų veikimas ir išsaugota Rule of Five realizacija.
+- Kopijavimo testai patvirtino visų šešių laukų reikšmių sutapimą ir nepriklausomą namų darbų vektorių atmintį.
+- Įvesties operatorius atmeta netinkamus pažymius ir netinkamo formato skaitines reikšmes.
+- Išvesties operatorius užtikrina vienodą studentų rezultatų formatavimą konsolėje ir failuose.
+- Operatoriai palaiko standartinius C++ srautus ir nuoseklų operatorių naudojimą.
+- Visi suplanuoti automatiniai ir integraciniai testai atlikti sėkmingai.
+- Programa sėkmingai sukompiliuota naudojant CMake, o automatiniai testai patikrinti Release režimu.
+- Ankstesnių versijų funkcionalumas ir tyrimų rezultatai išsaugoti.
+
+v1.2 versijoje pagrindinis dėmesys skiriamas klasės sąsajai, operatorių realizacijai ir funkcionalumo testavimui. Naujas didelės apimties spartos tyrimas neatliktas.
