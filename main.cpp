@@ -455,8 +455,8 @@ int vykdytiPrograma() {
 
     if (duomenuBudas == 1 || vargsiukai.size() + stiprieji.size() <= 100) {
         cout << "\n" << left
-             << setw(16) << "Vardas"
-             << setw(16) << "Pavarde"
+             << setw(20) << "Vardas"
+             << setw(20) << "Pavarde"
              << setw(20) << "Galutinis (Vid.)"
              << setw(21) << "Galutinis (Med.)";
 
@@ -469,12 +469,8 @@ int vykdytiPrograma() {
 
         auto spausdinti = [&](const Konteineris& grupe) {
             for (const Studentas& studentas : grupe) {
-                cout << left
-                     << setw(16) << studentas.vardas()
-                     << setw(16) << studentas.pavarde()
-                     << setw(20) << fixed << setprecision(2) << studentas.galutinisVid()
-                     << setw(21) << studentas.galutinisMed();
-
+                cout << studentas;
+                
                 if (duomenuBudas == 1) {
                     cout << &studentas;
                 }

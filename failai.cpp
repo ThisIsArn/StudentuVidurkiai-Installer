@@ -39,7 +39,8 @@ void nuskaitytiFailaImpl(Konteineris& studentai,
     size_t irasoNumeris = 1;
 
     while (failas >> ws && !failas.eof()) {
-        if (!studentas.readStudent(failas, ndKiekis)) {
+        if (!(failas >> studentas) ||
+            studentas.namuDarbai().size() != static_cast<size_t>(ndKiekis)) {
             cerr << "Klaida skaitant studento irasa Nr. "
                  << irasoNumeris << endl;
             break;
@@ -113,12 +114,7 @@ void isvestiFailaImpl(const Konteineris& studentai,
            << "Galutinis (Med.)\n";
 
     for (const Studentas& studentas : studentai) {
-        failas << left
-               << setw(20) << studentas.vardas()
-               << setw(20) << studentas.pavarde()
-               << setw(20) << fixed << setprecision(2)
-               << studentas.galutinisVid()
-               << studentas.galutinisMed() << "\n";
+        failas << studentas << "\n";
     }
     
     failas.close();
