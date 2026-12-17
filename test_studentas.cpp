@@ -6,11 +6,28 @@
 #include <stdexcept>
 #include <fstream>
 #include <cstdio>
+#include <type_traits>
 #include "studentas.h"
+#include "zmogus.h"
 
 using namespace std;
 
 int main() {
+    // Abstrakcijos ir paveldejimo testai
+    static_assert(is_abstract<Zmogus>::value,
+                  "Zmogus turi buti abstrakti klase");
+
+    static_assert(is_base_of<Zmogus, Studentas>::value,
+                  "Studentas turi paveldeti Zmogus klase");
+
+    static_assert(!is_abstract<Studentas>::value,
+                  "Studentas neturi buti abstrakti klase");
+
+    static_assert(has_virtual_destructor<Zmogus>::value,
+                  "Zmogus turi tureti virtualu destruktoriu");
+
+    cout << "Abstrakcijos ir paveldejimo testai sekmingi!" << endl;
+
     // Numatytasis konstruktorius
     Studentas s1;
     assert(s1.vardas().empty());
@@ -182,6 +199,29 @@ int main() {
 
     cout << "Isvesties operatoriaus testai sekmingi!" << endl;
 
+    // Polimorfizmas naudojant bazines klases nuoroda
+    const Zmogus& zmogus = s2;
+
+    assert(zmogus.vardas() == "Jonas");
+    assert(zmogus.pavarde() == "Jonaitis");
+
+    ostringstream polimorfineIsvestis;
+    zmogus.spausdinti(polimorfineIsvestis);
+
+    assert(polimorfineIsvestis.str() == rezultatas);
+
+    cout << "Polimorfizmo per nuoroda testas sekmingas!" << endl;
+
+    // Polimorfizmas naudojant bazines klases rodykle
+    const Zmogus* rodykle = &s2;
+
+    ostringstream rodyklesIsvestis;
+    rodykle->spausdinti(rodyklesIsvestis);
+
+    assert(rodyklesIsvestis.str() == rezultatas);
+
+    cout << "Polimorfizmo per rodykle testas sekmingas!" << endl;
+
     // Ivesties operatorius su failu
     {
         ofstream failas("test_v12_ivestis.tmp");
@@ -205,7 +245,7 @@ int main() {
     assert(s11.namuDarbai() == vector<int>({8, 9, 10}));
     assert(s11.egzaminas() == 8);
 
-    s11. skaiciuotiGalutinius();
+    s11.skaiciuotiGalutinius();
 
     assert(s11.galutinisVid() == 8.5);
     assert(s11.galutinisMed() == 8.5);
@@ -247,6 +287,19 @@ int main() {
     }
 
     cout << "Objekto gyvavimo sritis baigesi." << endl;
+
+    // Virtualaus destruktoriaus demonstracija
+    Zmogus* dinaminis = new Studentas(s2);
+
+    ostringstream dinamineIsvestis;
+    dinaminis->spausdinti(dinamineIsvestis);
+
+    assert(dinamineIsvestis.str() == rezultatas);
+
+    delete dinaminis;
+    dinaminis = nullptr;
+
+    cout << "Virtualaus destruktoriaus demonstracija sekminga!" << endl;
 
     cout << "Visi Studentas klases testai sekmingi!" << endl;
 
