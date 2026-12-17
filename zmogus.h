@@ -15,6 +15,14 @@ public:
     Zmogus(const std::string& vardas,
            const std::string& pavarde);
 
+    // Kopijavimo operacijos
+    Zmogus(const Zmogus& kitas) = default;
+    Zmogus& operator=(const Zmogus& kitas) = default;
+
+    // Perkelimo operacijos
+    Zmogus(Zmogus&& kitas) noexcept = default;
+    Zmogus& operator=(Zmogus&& kitas) noexcept = default;
+
     virtual ~Zmogus();
 
     const std::string& vardas() const {

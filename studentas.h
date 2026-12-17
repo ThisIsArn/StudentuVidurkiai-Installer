@@ -5,11 +5,10 @@
 #include <vector>
 #include <istream>
 #include <ostream>
+#include "zmogus.h"
 
-class Studentas {
+class Studentas : public Zmogus {
 private:
-    std::string vardas_;
-    std::string pavarde_;
     std::vector<int> namuDarbai_;
     int egzaminas_ = 0;
     double galutinisVid_ = 0.0;
@@ -52,18 +51,15 @@ public:
     Studentas& operator=(Studentas&& kitas) noexcept;
 
     // Destruktorius
-    ~Studentas();
+    ~Studentas() override;
+
+    // Virtualaus metodo realizacija
+    void spausdinti(std::ostream& out) const override;
 
     // Galutiniu pazymiu skaiciavimas
     void skaiciuotiGalutinius();
 
     // Get'eriai
-    const std::string& vardas() const {
-        return vardas_;
-    }
-    const std::string& pavarde() const {
-        return pavarde_;
-    }
     const std::vector<int>& namuDarbai() const {
         return namuDarbai_;
     }

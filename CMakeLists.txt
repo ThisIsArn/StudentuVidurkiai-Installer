@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(StudentuVidurkiai VERSION 1.2 LANGUAGES CXX)
+project(StudentuVidurkiai VERSION 1.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -16,6 +16,7 @@ add_executable(StudentuVidurkiai
     main.cpp
     studentas.cpp
     failai.cpp
+    zmogus.cpp
 )
 
 target_compile_options(StudentuVidurkiai PRIVATE -O${OPT_LEVEL})
@@ -24,6 +25,7 @@ target_compile_options(StudentuVidurkiai PRIVATE -O${OPT_LEVEL})
 add_executable(test_studentas
     test_studentas.cpp
     studentas.cpp
+    zmogus.cpp
 )
 
 target_compile_options(test_studentas PRIVATE -UNDEBUG)

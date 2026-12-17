@@ -15,8 +15,7 @@ Studentas::Studentas(const std::string& vardas,
                      const std::string& pavarde,
                      const std::vector<int>& namuDarbai,
                      int egzaminas)
-    : vardas_(vardas),
-      pavarde_(pavarde),
+    : Zmogus(vardas, pavarde),
       namuDarbai_(namuDarbai),
       egzaminas_(egzaminas),
       galutinisVid_(0.0),
@@ -137,10 +136,14 @@ std::ostream& operator<<(std::ostream& out, const Studentas& studentas) {
     return out;
 }
 
+// Virtualaus metodo realizacija
+void Studentas::spausdinti(std::ostream& out) const {
+    out << *this;
+}
+
 // Kopijavimo konstruktorius
 Studentas::Studentas(const Studentas& kitas)
-    : vardas_(kitas.vardas_),
-      pavarde_(kitas.pavarde_),
+    : Zmogus(kitas),
       namuDarbai_(kitas.namuDarbai_),
       egzaminas_(kitas.egzaminas_),
       galutinisVid_(kitas.galutinisVid_),
@@ -149,8 +152,7 @@ Studentas::Studentas(const Studentas& kitas)
 // Kopijavimo priskyrimo operatorius
 Studentas& Studentas::operator=(const Studentas& kitas) {
     if (this != &kitas) {
-        vardas_ = kitas.vardas_;
-        pavarde_ = kitas.pavarde_;
+        Zmogus::operator=(kitas);
         namuDarbai_ = kitas.namuDarbai_;
         egzaminas_ = kitas.egzaminas_;
         galutinisVid_ = kitas.galutinisVid_;
@@ -162,8 +164,7 @@ Studentas& Studentas::operator=(const Studentas& kitas) {
 
 // Perkelimo konstruktorius
 Studentas::Studentas(Studentas&& kitas) noexcept
-    : vardas_(std::move(kitas.vardas_)),
-      pavarde_(std::move(kitas.pavarde_)),
+    : Zmogus(std::move(kitas)),
       namuDarbai_(std::move(kitas.namuDarbai_)),
       egzaminas_(kitas.egzaminas_),
       galutinisVid_(kitas.galutinisVid_),
@@ -172,8 +173,7 @@ Studentas::Studentas(Studentas&& kitas) noexcept
 // Perkelimo priskyrimo operatorius
 Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
     if (this != &kitas) {
-        vardas_ = std::move(kitas.vardas_);
-        pavarde_ = std::move(kitas.pavarde_);
+        Zmogus::operator=(std::move(kitas));
         namuDarbai_ = std::move(kitas.namuDarbai_);
         egzaminas_ = kitas.egzaminas_;
         galutinisVid_ = kitas.galutinisVid_;
