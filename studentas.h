@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 #include <istream>
+#include <ostream>
 
 class Studentas {
 private:
@@ -34,6 +35,9 @@ public:
 
     // Ivesties operatorius
     friend std::istream& operator>>(std::istream& in, Studentas& studentas);
+
+    // Isvesties operatorius
+    friend std::ostream& operator<<(std::ostream& out, const Studentas& studentas);
 
     // Kopijavimo konstruktorius
     Studentas(const Studentas& kitas);

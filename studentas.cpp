@@ -3,6 +3,7 @@
 #include <utility>
 #include <stdexcept>
 #include <sstream>
+#include <iomanip>
 
 using namespace std;
 
@@ -116,6 +117,24 @@ std::istream& operator>>(std::istream& in, Studentas& studentas) {
     studentas = Studentas(vardas, pavarde, pazymiai, egzaminas);
 
     return in;
+}
+
+// Isvesties operatorius
+std::ostream& operator<<(std::ostream& out, const Studentas& studentas) {
+    auto seniFlagai = out.flags();
+    auto senasTikslumas = out.precision();
+
+    out << std::left
+        << std::setw(20) << studentas.vardas_
+        << std::setw(20) << studentas.pavarde_
+        << std::fixed << std::setprecision(2)
+        << std::setw(20) << studentas.galutinisVid_
+        << std::setw(21) << studentas.galutinisMed_;
+
+    out.flags(seniFlagai);
+    out.precision(senasTikslumas);
+
+    return out;
 }
 
 // Kopijavimo konstruktorius
