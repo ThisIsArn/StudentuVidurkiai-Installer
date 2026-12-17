@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(StudentuVidurkiai VERSION 1.1 LANGUAGES CXX)
+project(StudentuVidurkiai VERSION 1.2 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,7 +26,7 @@ add_executable(test_studentas
     studentas.cpp
 )
 
-target_compile_options(test_studentas PRIVATE -UNDERBUG)
+target_compile_options(test_studentas PRIVATE -UNDEBUG)
 
 enable_testing()
 add_test(NAME StudentasTestai COMMAND test_studentas)
