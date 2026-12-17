@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <utility>
 #include <stdexcept>
+#include <sstream>
 
 using namespace std;
 
@@ -68,6 +69,51 @@ std::istream& Studentas::readStudent(std::istream& in, int ndKiekis) {
     egzaminas_ = egzaminas;
     galutinisVid_ = 0.0;
     galutinisMed_ = 0.0;
+
+    return in;
+}
+
+// Ivesties operatorius
+std::istream& operator>>(std::istream& in, Studentas& studentas) {
+    std::string eilute;
+
+    if (!std::getline(in >> std::ws, eilute)) {
+        return in;
+    }
+
+    std::istringstream ss(eilute);
+
+    std::string vardas, pavarde;
+    std::vector<int> pazymiai;
+
+    if (!(ss >> vardas >> pavarde)) {
+        in.setstate(std::ios::failbit);
+        return in;
+    }
+
+    std::string reiksme;
+
+    while (ss >> reiksme) {
+        std::istringstream ps(reiksme);
+        int pazymys;
+
+        if (!(ps >> pazymys) || !ps.eof() || pazymys < 1 || pazymys > 10) {
+            in.setstate(std::ios::failbit);
+            return in;
+        }
+
+        pazymiai.push_back(pazymys);
+    }
+
+    if (pazymiai.empty()) {
+        in.setstate(std::ios::failbit);
+        return in;
+    }
+
+    int egzaminas = pazymiai.back();
+    pazymiai.pop_back();
+
+    studentas = Studentas(vardas, pavarde, pazymiai, egzaminas);
 
     return in;
 }

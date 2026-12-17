@@ -29,8 +29,11 @@ public:
     // Konstruktorius duomenu nuskaitymui
     Studentas(std::istream& in, int ndKiekis);
 
-    //Studento duomenu nuskaitymas
+    // Studento duomenu nuskaitymas
     std::istream& readStudent(std::istream& in, int ndkiekis);
+
+    // Ivesties operatorius
+    friend std::istream& operator>>(std::istream& in, Studentas& studentas);
 
     // Kopijavimo konstruktorius
     Studentas(const Studentas& kitas);
