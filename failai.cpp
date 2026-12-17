@@ -114,7 +114,9 @@ void isvestiFailaImpl(const Konteineris& studentai,
            << "Galutinis (Med.)\n";
 
     for (const Studentas& studentas : studentai) {
-        failas << studentas << "\n";
+        const Zmogus& zmogus = studentas;
+        zmogus.spausdinti(failas);
+        failas << "\n";
     }
     
     failas.close();

@@ -469,7 +469,8 @@ int vykdytiPrograma() {
 
         auto spausdinti = [&](const Konteineris& grupe) {
             for (const Studentas& studentas : grupe) {
-                cout << studentas;
+                const Zmogus& zmogus = studentas;
+                zmogus.spausdinti(cout);
                 
                 if (duomenuBudas == 1) {
                     cout << &studentas;
