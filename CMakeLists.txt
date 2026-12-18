@@ -27,6 +27,14 @@ add_executable(StudentuVidurkiai
     zmogus.cpp
 )
 
+# Windows programos administravimo teises
+if(WIN32)
+    enable_language(RC)
+    target_sources(StudentuVidurkiai PRIVATE programa.rc)
+    set_property(SOURCE programa.rc APPEND PROPERTY
+        OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/programa.manifest")
+endif()
+
 target_compile_options(StudentuVidurkiai PRIVATE -O${OPT_LEVEL})
 
 target_link_libraries(StudentuVidurkiai PRIVATE skaiciavimai)
