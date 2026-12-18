@@ -52,3 +52,32 @@ target_link_libraries(test_studentas PRIVATE skaiciavimai)
 
 enable_testing()
 add_test(NAME StudentasTestai COMMAND test_studentas)
+
+# Programos platinimo paketo paruosimas
+install(TARGETS StudentuVidurkiai skaiciavimai
+    RUNTIME DESTINATION .
+)
+
+install(FILES kursiokai.txt
+    DESTINATION .
+)
+
+# MinGW vykdymo aplinkos bibliotekos
+if(WIN32 AND MINGW)
+    get_filename_component(MINGW_BIN_DIR
+        "${CMAKE_CXX_COMPILER}" DIRECTORY)
+
+    install(FILES
+        "${MINGW_BIN_DIR}/libstdc++-6.dll"
+        "${MINGW_BIN_DIR}/libgcc_s_seh-1.dll"
+        "${MINGW_BIN_DIR}/libwinpthread-1.dll"
+        DESTINATION .
+    )
+
+    # Vykdymo aplinkos bibliotekų licencijos
+    install(DIRECTORY
+        "${MINGW_BIN_DIR}/../share/licenses/gcc-libs"
+        "${MINGW_BIN_DIR}/../share/licenses/libwinpthread"
+        DESTINATION licenses
+    )
+endif()
