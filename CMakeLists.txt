@@ -29,6 +29,8 @@ add_executable(StudentuVidurkiai
 
 target_compile_options(StudentuVidurkiai PRIVATE -O${OPT_LEVEL})
 
+target_link_libraries(StudentuVidurkiai PRIVATE skaiciavimai)
+
 # Studentas klases automatiniai testai
 add_executable(test_studentas
     test_studentas.cpp
@@ -37,6 +39,8 @@ add_executable(test_studentas
 )
 
 target_compile_options(test_studentas PRIVATE -UNDEBUG)
+
+target_link_libraries(test_studentas PRIVATE skaiciavimai)
 
 enable_testing()
 add_test(NAME StudentasTestai COMMAND test_studentas)

@@ -1,4 +1,5 @@
 #include "studentas.h"
+#include "skaiciavimai.h"
 #include <algorithm>
 #include <utility>
 #include <stdexcept>
@@ -187,38 +188,15 @@ Studentas& Studentas::operator=(Studentas&& kitas) noexcept {
 Studentas::~Studentas() = default;
 
 double Studentas::skaiciuotiVidurki() const {
-    if (namuDarbai_.empty()) {
-        return 0.0;
-    }
-
-    double suma = 0.0;
-
-    for (int pazymys : namuDarbai_) {
-        suma += pazymys;
-    }
-
-    return suma / namuDarbai_.size();
+    return ::skaiciuotiVidurki(namuDarbai_.data(), namuDarbai_.size());
 }
 
 double Studentas::skaiciuotiMediana() const {
-    if (namuDarbai_.empty()) {
-        return 0.0;
-    }
-
-    std::vector<int> pazymiai = namuDarbai_;
-    std::sort(pazymiai.begin(), pazymiai.end());
-
-    size_t n = pazymiai.size();
-
-    if (n % 2 == 0) {
-        return (pazymiai[n / 2 - 1] + pazymiai[n / 2]) / 2.0;
-    }
-
-    return pazymiai[n / 2];
+    return ::skaiciuotiMediana(namuDarbai_.data(), namuDarbai_.size());
 }
 
 double Studentas::skaiciuotiGalutini(double rezultatas) const {
-    return 0.5 * rezultatas + 0.5 * egzaminas_;
+    return ::skaiciuotiGalutini(rezultatas, egzaminas_);
 }
 
 void Studentas::skaiciuotiGalutinius() {
