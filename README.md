@@ -3,6 +3,24 @@
 
 Objektinio programavimo užduotis.
 
+## v3.0 - Windows diegimo paketas
+
+Ši versija sukurta atskiroje `StudentuVidurkiai-Installer` saugykloje, naudojant v1.5 šaltinio kodą. v2.0 dokumentacijos ir testavimo pakeitimai į šią versiją neperkelti.
+
+### Diegimas ir paleidimas
+
+1. Iš [v3.0 leidimo](https://github.com/ThisIsArn/StudentuVidurkiai-Installer/releases/tag/v3.0) atsisiųskite `setup.exe`.
+2. Paleiskite diegimo failą iš patikimo katalogo ir patvirtinkite Windows UAC užklausą, jei pasitikite failo kilme. Diegimo failas nėra pasirašytas skaitmeniniu parašu.
+3. Užbaikite diegimą. Programa įdiegiama į `C:\Program Files\VU\Arnas-Stanelis` (standartinėje Windows konfigūracijoje).
+4. Paleiskite `StudentuVidurkiai` per darbalaukio nuorodą arba Start meniu `VU → Arnas-Stanelis → StudentuVidurkiai`. Patvirtinkite administratoriaus teisių užklausą.
+5. Pavyzdiniam bandymui iš eilės įveskite `1`, `2`, `kursiokai.txt`, `3`, `1`, `1` (kiekvieną pasirinkimą patvirtinkite Enter). Tikėtinas rezultatas: 0 vargšiukų ir 5 kietiakai. Baigę peržiūrėti rezultatus paspauskite Enter.
+
+Diegimo paketas skirtas 64 bitų Windows aplinkai. Papildomos GCC vykdymo bibliotekos įtrauktos į paketą; naudotojui nereikia atskirai kompiliuoti programos. Diegimas patikrintas kūrėjo kompiuteryje, kuriame įdiegta MSYS2; atskiroje švarioje Windows sistemoje netestuotas.
+
+Rezultatai įrašomi į diegimo katalogo `vargsiukai.txt` ir `kietiakai.txt` failus. Pakartotinis skaičiavimas juos perrašo. Svarbius duomenis išsaugokite atskirai. Pašalinimas vykdomas per Windows įdiegtų programų sąrašą arba `unins000.exe` diegimo kataloge.
+
+Toliau pateikiama ankstesnių versijų dokumentacija; jų kompiliavimo komandos skirtos atitinkamų versijų kodui. Aktualios v3.0 kompiliavimo komandos pateiktos paskutiniame skyriuje.
+
 ## Programos funkcionalumas
 
 ### v0.1
@@ -76,7 +94,17 @@ Objektinio programavimo užduotis.
 - Pridėti abstrakcijos, paveldėjimo, polimorfizmo ir virtualaus destruktoriaus testai.
 - Patikrintas abiejų konteinerių veikimas ir CTest testų rinkinys Release režimu.
 
-## Programos paleidimas
+### v3.0
+
+- Sukurta ir integruota dinaminė pažymių skaičiavimo biblioteka `skaiciavimai.dll`.
+- Automatizuotas platinimo katalogo paruošimas naudojant CMake.
+- Sukurtas Windows diegimo ir pašalinimo paketas naudojant Inno Setup.
+- Automatiškai sukuriamos darbalaukio ir Start meniu nuorodos.
+- Windows manifestas reikalauja administratoriaus teisių paleidžiant programą.
+- Nuorodos perduoda `--pause` argumentą, kad rezultatai liktų matomi iki Enter paspaudimo.
+- Patikrintas diegimas, abiejų konteinerių veikimas, rezultatų failai ir pašalinimas.
+
+## Programos paleidimas (istorinė v1.5 instrukcija)
 
 ### Diegimas ir kompiliavimas naudojant CMake (v1.5)
 
@@ -1267,3 +1295,139 @@ Nuotraukose matomi pavienių funkcionalumo bandymų laikai ir apytiksliai atmint
 - Abiejų konteinerių integraciniai bandymai su trečiąja strategija pateikė vienodus rezultatus.
 
 v1.5 versijoje dėmesys skiriamas objektinio programavimo principams ir funkcionalumo patikrai. Naujas didelės apimties spartos tyrimas neatliktas, o visos įvesties ir skirstymo kombinacijos iš naujo netestuotos. Ankstesnių versijų tyrimų duomenys išsaugoti kaip istoriniai rezultatai.
+
+## v3.0 - Dinaminė biblioteka ir diegimo realizacija
+
+### Programos architektūra
+
+`Studentas` klasė deleguoja pažymių skaičiavimus į atskirą dinaminę biblioteką. CMake sukuria `skaiciavimai.dll` ir susieja ją su pagrindine programa bei automatinių testų programa.
+
+```mermaid
+flowchart TD
+    A[StudentuVidurkiai.exe] --> B[Studentas]
+    T[test_studentas.exe] --> B
+    B --> C[skaiciavimai.dll]
+    C --> D[Vidurkis]
+    C --> E[Mediana]
+    C --> F[Galutinis pažymys]
+```
+
+| Failas | Paskirtis |
+|---|---|
+| `skaiciavimai.h` | DLL sąsaja, funkcijų importavimo ir eksportavimo deklaracijos. |
+| `skaiciavimai.cpp` | Vidurkio, medianos ir galutinio pažymio skaičiavimai. |
+| `programa.manifest` | Windows vykdymo lygis `requireAdministrator`. |
+| `programa.rc` | Manifesto įtraukimas į vykdomąjį failą. |
+| `installer/setup.iss` | Inno Setup diegimo, nuorodų ir pašalinimo konfigūracija. |
+| `CMakeLists.txt` | DLL, programos, testų ir platinimo paketo konfigūracija. |
+
+Vidurkio ir medianos skaičiavimo funkcijos gauna pažymių masyvo rodyklę ir elementų kiekį. Tuščio masyvo vidurkis ir mediana yra 0. Galutinis pažymys apskaičiuojamas pagal ankstesnę formulę: 0,5 × namų darbų rezultatas + 0,5 × egzamino pažymys. `objdump` patikra parodė, kad abu vykdomieji failai importuoja `skaiciavimai.dll`.
+
+### Kompiliavimo ir diegimo paketo kūrimas
+
+Naudota MSYS2 UCRT64 aplinka, GCC 15.2.0, CMake, Ninja ir Inno Setup 7. Projekto kataloge vykdomos komandos:
+
+```bash
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPT_LEVEL=2
+cmake --build build
+ctest --test-dir build --output-on-failure
+cmake --install build --prefix dist
+```
+
+Inno Setup programoje atidarykite `installer/setup.iss` ir paspauskite Ctrl+F9. Sukuriamas `installer/Output/setup.exe`. Prieš pakartotinį pakavimą įsitikinkite, kad `dist` kataloge nėra pasenusių DLL. Kompiliuojant gaunamas įspėjimas dėl Windows suderinamumo mechanizmo, susijusio su `setup.exe` pavadinimu ir DLL įkėlimu. Pavadinimas išlaikytas pagal užduoties reikalavimą; diegimo failą paleiskite iš patikimo katalogo.
+
+### Diegimo turinys
+
+| Failas | Paskirtis |
+|---|---|
+| `StudentuVidurkiai.exe` | Pagrindinė programa. |
+| `skaiciavimai.dll` | Sukurta pažymių skaičiavimo biblioteka. |
+| `libstdc++-6.dll` | GCC C++ vykdymo biblioteka. |
+| `libgcc_s_seh-1.dll` | GCC vykdymo biblioteka. |
+| `libwinpthread-1.dll` | Gijų palaikymo biblioteka. |
+| `kursiokai.txt` | Pavyzdiniai studentų duomenys. |
+| `licenses/` | Vykdymo bibliotekų licencijų tekstai. |
+| `unins000.exe`, `unins000.dat` | Inno Setup pašalinimo failai. |
+
+Diegimo programa reikalauja administratoriaus teisių. Vykdomojo failo manifestas taip pat reikalauja jų kiekvieno paleidimo metu; tai nereiškia, kad Windows UAC patvirtinimas apeinamas. Nuorodų darbo katalogas yra diegimo katalogas. Šis sprendimas pasirinktas užduoties reikalavimams; įprastoje programoje naudotojo duomenis geriau saugoti atskirai nuo Program Files ir nereikalauti administratoriaus teisių kasdieniam darbui.
+
+### Pasirenkama uždarymo pauzė
+
+Paleidus iš administratoriaus komandų eilutės diegimo kataloge:
+
+```cmd
+StudentuVidurkiai.exe
+StudentuVidurkiai.exe --pause
+```
+
+Pirmuoju atveju programa baigia darbą iš karto, antruoju laukia Enter. Abi įdiegtos nuorodos naudoja `--pause`. Pauzė nekeičia grąžinamo išėjimo kodo ir pagal numatytuosius nustatymus neįjungiama automatizuotam vykdymui.
+
+### Trečiųjų šalių bibliotekos
+
+Programoje naudojamos GCC ir MinGW-w64 vykdymo
+aplinkos bibliotekos. Jų licencijos pateikiamos
+diegimo kataloge `licenses/`.
+
+GCC bibliotekų šaltinio kodas pateikiamas
+kartu su v3.0 leidimu GitHub Releases skiltyje.
+
+### Funkcionalumo patikra
+
+| Bandymas | Rezultatas |
+|---|---|
+| Diegimas į numatytąjį katalogą | Sėkmingas |
+| Darbalaukio ir Start meniu nuorodos | Sukurtos ir veikia |
+| UAC užklausa | Patvirtinta |
+| Vector ir List, 3 strategija | 0 vargšiukų, 5 kietiakai abiem atvejais |
+| Rezultatų failai | 5 studentai ir tuščios grupės antraštė |
+| Sėkmingo vykdymo išėjimo kodas | 0 (prieš pauzės pakeitimą) |
+| Netinkamas konteinerio pasirinkimas su pauze ir be jos | 1 abiem atvejais |
+| Pauzė per abi nuorodas | Veikia |
+| CTest | 1/1 testų rinkinys, bendras laikas 0,03 s |
+| Pašalinimas | Programa, DLL ir abi nuorodos pašalintos |
+| Sugeneruoti rezultatų failai po pašalinimo | Išliko |
+
+Pavyzdinio failo galutiniai pažymiai sutapo su v1.5 integracinio bandymo rezultatais. Naujas spartos tyrimas neatliktas. Patikra atlikta kūrėjo kompiuteryje, ne švarioje Windows sistemoje. Visos galimos įvesties kombinacijos netestuotos. Pašalinant programą negalima garantuoti pakeistų diegimo paketo failų (pvz., `kursiokai.txt`) išsaugojimo.
+
+### Ekrano nuotraukos
+
+#### Diegimo pabaiga
+
+![Diegimo pabaiga](screenshots/v30_installer.png)
+
+#### Įdiegti failai
+
+![Įdiegti failai](screenshots/v30_installed_files.png)
+
+#### Darbalaukio nuoroda
+
+![Darbalaukio nuoroda](screenshots/v30_desktop.png)
+
+#### Start meniu nuoroda
+
+![Start meniu nuoroda](screenshots/v30_start_menu.png)
+
+#### Administratoriaus teisių užklausa
+
+![Administratoriaus teisių užklausa](screenshots/v30_admin.png)
+
+#### Programos veikimas ir pauzė
+
+![Programos veikimas ir pauzė](screenshots/v30_programa.png)
+
+#### Rezultatų failai
+
+![Rezultatų failai](screenshots/v30_rezultatai.png)
+
+#### Automatiniai testai
+
+![Automatiniai testai](screenshots/v30_ctest.png)
+
+#### Pašalinimas
+
+![Pašalinimas](screenshots/v30_uninstall.png)
+
+#### Po pašalinimo išlikę failai
+
+![Po pašalinimo išlikę failai](screenshots/v30_uninstall_files.png)
