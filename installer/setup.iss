@@ -25,3 +25,8 @@ Source: "..\dist\StudentuVidurkiai.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\*.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\dist\kursiokai.txt"; DestDir: "{app}"; Flags: onlyifdoesntexist
 Source: "..\dist\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+; Programos nuorodos
+[Icons]
+Name: "{commondesktop}\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; WorkingDir: "{app}"
+Name: "{commonprograms}\VU\Arnas-Stanelis\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; WorkingDir: "{app}"
