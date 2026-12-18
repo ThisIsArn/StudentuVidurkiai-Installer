@@ -491,8 +491,11 @@ int vykdytiPrograma() {
     return 0;
 }
 
-int main() {
-    int konteinerioBudas;
+int main(int argc, char* argv[]) {
+    bool pauze = argc > 1 && string(argv[1]) == "--pause";
+
+    int konteinerioBudas = 0;
+    int rezultatas = 1;
 
     cout << "Pasirinkite konteineri:\n";
     cout << "1 - Vector\n";
@@ -501,12 +504,23 @@ int main() {
     cin >> konteinerioBudas;
 
     if (konteinerioBudas == 1) {
-        return vykdytiPrograma<vector<Studentas>>();
+        rezultatas = vykdytiPrograma<vector<Studentas>>();
     }
     else if (konteinerioBudas == 2) {
-        return vykdytiPrograma<list<Studentas>>();
+        rezultatas = vykdytiPrograma<list<Studentas>>();
+    }
+    else {
+        cout << "Neteisingas pasirinkimas.\n";
     }
 
-    cout << "Neteisingas pasirinkimas.\n";
-    return 1;
+    // Programos uzdarymo pauze
+    if (pauze) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "\nPaspauskite Enter, kad uzdarytumete programa...";
+        cin.get();
+    }
+
+    return rezultatas;
 }

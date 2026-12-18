@@ -28,5 +28,5 @@ Source: "..\dist\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion re
 
 ; Programos nuorodos
 [Icons]
-Name: "{commondesktop}\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; WorkingDir: "{app}"
-Name: "{commonprograms}\VU\Arnas-Stanelis\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; WorkingDir: "{app}"
+Name: "{commondesktop}\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; Parameters: "--pause"; WorkingDir: "{app}"
+Name: "{commonprograms}\VU\Arnas-Stanelis\StudentuVidurkiai"; Filename: "{app}\StudentuVidurkiai.exe"; Parameters: "--pause"; WorkingDir: "{app}"
