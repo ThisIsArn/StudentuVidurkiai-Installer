@@ -12,6 +12,14 @@ if(NOT OPT_LEVEL MATCHES "^[0-3]$")
     message(FATAL_ERROR "Neteisingas optimizavimo lygis")
 endif()
 
+# Pazymiu skaiciavimo dinamine biblioteka
+add_library(skaiciavimai SHARED skaiciavimai.cpp)
+
+target_compile_definitions(skaiciavimai PRIVATE SKAICIAVIMAI_EXPORTS)
+target_compile_options(skaiciavimai PRIVATE -O${OPT_LEVEL})
+
+set_target_properties(skaiciavimai PROPERTIES PREFIX "")
+
 add_executable(StudentuVidurkiai
     main.cpp
     studentas.cpp
